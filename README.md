@@ -5,9 +5,9 @@ App de streaming propia para Android TV (API 28+) y Fire TV. Prueba técnica de 
 ## Módulos
 | Módulo | Contenido |
 |--------|-----------|
-| `:core` | Dominio (modelos, repositorio, casos de uso), datos (Retrofit, OkHttp, kotlinx.serialization), catálogo, QoE, recomendaciones, módulo Koin |
+| `:core` | Dominio, datos (Retrofit, OkHttp, kotlinx.serialization), catálogo, QoE, recomendaciones, view models compartidos, `PlaybackSession` de Media3 y almacenes locales; módulo Koin |
 | `:tv` | App Compose for TV: inicio, detalle, buscador, reproductor Media3 |
-| `:mobile` | App móvil (en desarrollo por separado) |
+| `:mobile` | App Compose Material 3 para teléfono y tablet: inicio, detalle, buscador, reproductor Media3 |
 
 ## Funciones de `:tv`
 - Inicio con hero, carruseles, "Continuar viendo" y "Recomendado para ti".
@@ -16,6 +16,14 @@ App de streaming propia para Android TV (API 28+) y Fire TV. Prueba técnica de 
 - Reproductor Media3: HLS, DASH, MP4, Widevine, subtítulos y selector de pista (controles de `PlayerView`), teclas multimedia, reanudar, reintento con espera creciente.
 - Foco y D-pad: `focusRestorer`, restauración de foco y scroll al volver al inicio, bordes de foco visibles, `contentDescription` en tarjetas y campo de búsqueda.
 - Manifest para Android TV y Fire TV: leanback launcher, banner, touchscreen y leanback no obligatorios.
+
+## Funciones de `:mobile`
+- Mismo tema oscuro violeta y verde azulado que `:tv`, con navegación inferior (Inicio y Buscar).
+- Inicio con hero, carruseles, "Continuar viendo" y "Recomendado para ti", y aviso sin conexión.
+- Detalle con sinopsis, géneros y reanudar; buscador con espera de 400 ms y rejilla adaptable.
+- Reproductor Media3 (HLS, DASH, MP4, Widevine) con selector de audio y subtítulos, giro de pantalla, modo inmersivo, ventana flotante (PiP), reanudar, QoE y reintento.
+- Táctil: áreas de toque Material 3 y `contentDescription` en tarjetas, botones y reproductor.
+- Reutiliza `:core` (view models, `PlaybackSession`, QoE, reintentos, recomendaciones); solo la UI es propia.
 
 ## Catálogo
 - Internet Archive (`feature_films`): rieles "Más vistas", "Clásicos de los años 30 y 40" y "Recién agregadas"; miniatura por `services/img/<id>`; el mp4 se resuelve con `metadata/<id>`.
@@ -33,16 +41,17 @@ App de streaming propia para Android TV (API 28+) y Fire TV. Prueba técnica de 
 
 ## Comandos
 ```
-.\gradlew.bat :tv:assembleDebug
-.\gradlew.bat :core:testDebugUnitTest :tv:testDebugUnitTest
-.\gradlew.bat :tv:assembleDebugAndroidTest
-.\gradlew.bat :core:lintDebug :tv:lintDebug
+.\gradlew.bat :tv:assembleDebug :mobile:assembleDebug
+.\gradlew.bat :core:testDebugUnitTest :tv:testDebugUnitTest :mobile:testDebugUnitTest
+.\gradlew.bat :tv:assembleDebugAndroidTest :mobile:assembleDebugAndroidTest
+.\gradlew.bat :core:lintDebug :tv:lintDebug :mobile:lintDebug
 ```
 Después de cada uno: `.\gradlew.bat --stop`.
 
 ## Pruebas
 - Unitarias: `:core` (repositorio, mapeo, QoE, reintentos, recomendaciones) y `:tv` (view models, teclas, clasificación de errores).
-- UI: `TitleCardTest` (Compose, solo compilada sin emulador) y flujos Maestro en `/maestro`.
+- UI: `TitleCardTest` y `SearchContentTest` de `:mobile` (Compose, solo compiladas sin emulador) y flujos Maestro en `/maestro`.
+- `:mobile`: `PlayerSupportTest` (relación de aspecto de PiP). Los view models se prueban en `:core`.
 
 ## CI
 `.github/workflows/ci.yml`: JDK 17, Android SDK, `assembleDebug`, pruebas unitarias, compilación de pruebas instrumentadas, lint y APK como artefacto.

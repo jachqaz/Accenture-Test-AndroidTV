@@ -21,19 +21,22 @@ Estados: TODO / IN_PROGRESS / FINISH
 | T-014 | :mobile Inicio (hero, carruseles, continuar viendo, recomendados) | FINISH | |
 | T-015 | :mobile Detalle y Buscador | FINISH | |
 | T-016 | :mobile Reproductor (pistas, orientación, PiP) | FINISH | |
-| T-017 | :mobile navegación inferior, pruebas, README y CI | IN_PROGRESS | |
+| T-017 | :mobile navegación inferior, pruebas, README y CI | FINISH | |
 
 ## Verificación
 | Fecha | Build | Pruebas | Build final | Nota |
 |-------|-------|---------|-------------|------|
 | 2026-12-18 | :tv:assembleDebug OK (base, JDK 17) | no corrido | no corrido | Proyecto base sin cambios |
 | 2026-12-18 | :tv:assembleDebug :mobile:assembleDebug OK | :core:testDebugUnitTest (23) y :tv:testDebugUnitTest (7) OK | :tv:assembleDebug OK | Además assembleDebugAndroidTest y lintDebug (core, tv) OK; sin emulador ni dispositivo |
+| 2026-12-18 | :mobile:assembleDebug OK | :core (28), :tv (2), :mobile (3) OK | :mobile y :tv assembleDebug OK | Además assembleDebugAndroidTest (mobile, tv) y lintDebug (core, tv, mobile) OK; solo queda un aviso de PiP; sin emulador |
 
 ## Pendientes por confirmar
 - Formateadores (ktlint/spotless) no instalados: orden de imports y limpieza se hacen a mano.
 - Widevine: `https://proxy.uat.widevine.com/proxy` responde 400 a GET (es un endpoint POST); no se puede probar licencia sin dispositivo.
 
 ## Pendientes técnicos
+- :mobile: probar en dispositivo reproductor, giro, PiP (sin setAutoEnterEnabled ni setSourceRectHint) y Widevine; las pruebas Compose de :mobile solo se compilaron.
+- Con :tv y :mobile separados, 2 carpetas de tema y componentes visuales casi iguales; compartirlos exigiría un módulo UI sin androidx.tv.
 - Probar Widevine, Fire TV y los flujos Maestro en dispositivo.
 - Ejecutar el workflow en GitHub (nunca se hizo push).
 - Aviso de lint: banner.xml supera 200x200 (VectorRaster) y falta dataExtractionRules.
@@ -42,3 +45,4 @@ Estados: TODO / IN_PROGRESS / FINISH
 ## Historial
 - 2026-12-18: git init, rama master con el proyecto base, rama develop.
 - 2026-12-18: :core, :tv (UI y reproductor), manifest, pruebas y CI en develop.
+- 2026-12-18: view models y reproductor movidos a :core; :mobile completo (inicio, detalle, buscador, reproductor, navegación) y CI ampliado.

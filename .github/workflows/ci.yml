@@ -32,19 +32,26 @@ jobs:
         run: ./gradlew :tv:assembleDebug :mobile:assembleDebug --no-daemon
 
       - name: Unit tests
-        run: ./gradlew :core:testDebugUnitTest :tv:testDebugUnitTest --no-daemon
+        run: ./gradlew :core:testDebugUnitTest :tv:testDebugUnitTest :mobile:testDebugUnitTest --no-daemon
 
       - name: Compile instrumented tests
-        run: ./gradlew :tv:assembleDebugAndroidTest --no-daemon
+        run: ./gradlew :tv:assembleDebugAndroidTest :mobile:assembleDebugAndroidTest --no-daemon
 
       - name: Lint
-        run: ./gradlew :core:lintDebug :tv:lintDebug --no-daemon
+        run: ./gradlew :core:lintDebug :tv:lintDebug :mobile:lintDebug --no-daemon
 
       - name: Upload TV APK
         uses: actions/upload-artifact@v4
         with:
           name: tv-debug-apk
           path: tv/build/outputs/apk/debug/*.apk
+          if-no-files-found: error
+
+      - name: Upload mobile APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: mobile-debug-apk
+          path: mobile/build/outputs/apk/debug/*.apk
           if-no-files-found: error
 
       - name: Upload reports

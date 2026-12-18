@@ -262,10 +262,8 @@ private fun TrackDialog(player: Player, onDismiss: () -> Unit) {
         player.addListener(listener)
         onDispose { player.removeListener(listener) }
     }
-    val context = LocalContext.current
-    val label: (Int) -> String = { context.getString(R.string.player_track_default, it) }
-    val audio = trackOptions(tracks, C.TRACK_TYPE_AUDIO, label)
-    val text = trackOptions(tracks, C.TRACK_TYPE_TEXT, label)
+    val audio = trackOptions(tracks, C.TRACK_TYPE_AUDIO)
+    val text = trackOptions(tracks, C.TRACK_TYPE_TEXT)
 
     fun select(option: TrackOption) {
         val group = tracks.groups[option.groupIndex].mediaTrackGroup
@@ -283,7 +281,7 @@ private fun TrackDialog(player: Player, onDismiss: () -> Unit) {
             LazyColumn {
                 if (audio.isNotEmpty()) {
                     item { SectionTitle(stringResource(R.string.player_audio)) }
-                    items(audio) { option -> OptionRow(option.label, option.selected) { select(option) } }
+                    items(audio) { option -> OptionRow(option.displayLabel(), option.selected) { select(option) } }
                 }
                 item { SectionTitle(stringResource(R.string.player_subtitles)) }
                 item {
@@ -293,11 +291,14 @@ private fun TrackDialog(player: Player, onDismiss: () -> Unit) {
                             .build()
                     }
                 }
-                items(text) { option -> OptionRow(option.label, option.selected) { select(option) } }
+                items(text) { option -> OptionRow(option.displayLabel(), option.selected) { select(option) } }
             }
         },
     )
 }
+
+@Composable
+private fun TrackOption.displayLabel(): String = label ?: stringResource(R.string.player_track_default, ordinal)
 
 @Composable
 private fun SectionTitle(text: String) {

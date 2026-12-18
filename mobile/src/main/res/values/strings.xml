@@ -4,7 +4,6 @@
     <string name="nav_home">Inicio</string>
     <string name="nav_search">Buscar</string>
     <string name="action_play">Ver ahora</string>
-    <string name="action_resume">Continuar</string>
     <string name="action_details">Más información</string>
     <string name="action_retry">Reintentar</string>
     <string name="action_back">Volver</string>
@@ -23,10 +22,8 @@
     <string name="title_not_found">No encontramos este título.</string>
     <string name="card_description">%1$s, %2$s</string>
     <string name="card_description_no_year">%1$s</string>
-    <string name="progress_description">%1$d%% visto</string>
     <string name="resume_from">Continuar desde %1$s</string>
     <string name="hero_description">Destacado: %1$s</string>
-    <string name="player_buffering">Cargando video…</string>
     <string name="player_retrying">Reintentando (%1$d de %2$d)…</string>
     <string name="player_error_network">Problema de red al reproducir.</string>
     <string name="player_error_source">El video no se pudo leer.</string>

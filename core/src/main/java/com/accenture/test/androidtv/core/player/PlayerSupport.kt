@@ -16,17 +16,18 @@ fun classifyError(errorCode: Int): StreamingErrorKind = when (errorCode) {
     else -> StreamingErrorKind.UNKNOWN
 }
 
-/** Una pista seleccionable de audio o texto; [groupIndex] apunta al grupo dentro de `Tracks.groups`. */
+/** Una pista seleccionable de audio o texto; [groupIndex] apunta al grupo dentro de `Tracks.groups`. [label] es null si la pista no trae nombre ni idioma. */
 data class TrackOption(
     val type: Int,
     val groupIndex: Int,
     val trackIndex: Int,
-    val label: String,
+    val label: String?,
+    val ordinal: Int,
     val selected: Boolean,
 )
 
 /** Pistas de [type] (`C.TRACK_TYPE_AUDIO` o `C.TRACK_TYPE_TEXT`) que el reproductor puede reproducir. */
-fun trackOptions(tracks: Tracks, type: Int, fallbackLabel: (Int) -> String): List<TrackOption> {
+fun trackOptions(tracks: Tracks, type: Int): List<TrackOption> {
     val options = mutableListOf<TrackOption>()
     tracks.groups.forEachIndexed { groupIndex, group ->
         if (group.type != type) return@forEachIndexed
@@ -34,8 +35,7 @@ fun trackOptions(tracks: Tracks, type: Int, fallbackLabel: (Int) -> String): Lis
             if (!group.isTrackSupported(trackIndex)) continue
             val format = group.getTrackFormat(trackIndex)
             val label = format.label ?: format.language?.takeIf { it != C.LANGUAGE_UNDETERMINED }
-                ?: fallbackLabel(options.size + 1)
-            options += TrackOption(type, groupIndex, trackIndex, label, group.isTrackSelected(trackIndex))
+            options += TrackOption(type, groupIndex, trackIndex, label, options.size + 1, group.isTrackSelected(trackIndex))
         }
     }
     return options
