@@ -12,6 +12,8 @@ import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.coroutineScope
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 import java.util.concurrent.ConcurrentHashMap
 
 class CatalogRepositoryImpl(
@@ -23,15 +25,28 @@ class CatalogRepositoryImpl(
     private data class RailQuery(val id: String, val name: String, val query: String, val sort: String)
 
     private val known = ConcurrentHashMap<String, Title>()
-    private var homeCache: Pair<Long, HomeContent>? = null
+    private val homeMutex = Mutex()
+
+    @Volatile
+    private var homeCache: CachedHome? = null
+
+    private class CachedHome(val at: Long, val ttlMs: Long, val content: HomeContent)
 
     override suspend fun home(): HomeContent {
-        homeCache?.let { (at, content) -> if (clock() - at < cacheTtlMs) return content }
+        fresh()?.let { return it }
+        return homeMutex.withLock { fresh() ?: loadHome() }
+    }
+
+    private fun fresh(): HomeContent? =
+        homeCache?.takeIf { clock() - it.at < it.ttlMs }?.content
+
+    private suspend fun loadHome(): HomeContent {
         val remote = coroutineScope {
             RAILS.map { rail ->
                 async { rail to attempt { api.search(rail.query, sort = rail.sort).response.docs } }
             }.awaitAll()
         }
+        val complete = remote.all { (_, docs) -> !docs.isNullOrEmpty() }
         val rails = remote.mapNotNull { (rail, docs) ->
             val titles = docs?.map { it.toTitle() }.orEmpty()
             if (titles.isEmpty()) null else Rail(rail.id, rail.name, titles)
@@ -42,7 +57,8 @@ class CatalogRepositoryImpl(
             HomeContent(rails + Rail(DemoCatalog.RAIL_ID, DemoCatalog.RAIL_NAME, DemoCatalog.titles), offline = false)
         }
         content.rails.flatMap { it.titles }.forEach { known[it.id] = it }
-        if (!content.offline) homeCache = clock() to content
+        // Resultado offline o incompleto: cache corta para no repetir las peticiones sin red.
+        homeCache = CachedHome(clock(), if (complete) cacheTtlMs else minOf(cacheTtlMs, PARTIAL_TTL_MS), content)
         return content
     }
 
@@ -78,6 +94,7 @@ class CatalogRepositoryImpl(
 
     companion object {
         const val HOME_TTL_MS = 10 * 60 * 1000L
+        const val PARTIAL_TTL_MS = 30 * 1000L
         private const val SEARCH_ROWS = 30
         private const val BASE_QUERY = "collection:feature_films AND mediatype:movies"
         private val RAILS = listOf(

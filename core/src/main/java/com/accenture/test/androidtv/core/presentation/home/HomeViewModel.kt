@@ -76,7 +76,7 @@ class HomeViewModel(
         val catalog = content.rails.flatMap { it.titles }.distinctBy { it.id }
         val entries = progressStore.recent(MAX_CONTINUE).filter { !it.isFinished }
         val continueTitles = entries.mapNotNull { entry -> catalog.firstOrNull { it.id == entry.titleId } }
-        val recommended = getRecommendations()
+        val recommended = getRecommendations(home = content)
         val rails = buildList {
             if (continueTitles.isNotEmpty()) add(Rail(RAIL_CONTINUE, "", continueTitles))
             if (recommended.isNotEmpty()) add(Rail(RAIL_RECOMMENDED, "", recommended))

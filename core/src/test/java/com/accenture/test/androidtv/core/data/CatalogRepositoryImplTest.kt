@@ -10,7 +10,11 @@ import com.accenture.test.androidtv.core.data.remote.MetadataResponseDto
 import com.accenture.test.androidtv.core.data.remote.SearchBodyDto
 import com.accenture.test.androidtv.core.data.remote.SearchResponseDto
 import com.accenture.test.androidtv.core.domain.model.StreamType
+import kotlinx.coroutines.CompletableDeferred
+import kotlinx.coroutines.async
+import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.test.runTest
+import kotlinx.coroutines.test.runCurrent
 import kotlinx.serialization.json.JsonPrimitive
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -25,10 +29,12 @@ private class FakeArchiveApi : ArchiveApi {
     var searchCalls = 0
     var metadata = MetadataResponseDto()
     var lastQuery = ""
+    var gate: CompletableDeferred<Unit>? = null
 
     override suspend fun search(query: String, fields: List<String>, sort: String?, rows: Int, output: String): SearchResponseDto {
         searchCalls++
         lastQuery = query
+        gate?.await()
         if (failSearch) throw IOException("sin red")
         return SearchResponseDto(SearchBodyDto(listOf(DocDto("film-1", JsonPrimitive("Film One"), JsonPrimitive("1950")))))
     }
@@ -68,6 +74,30 @@ class CatalogRepositoryImplTest {
         now = 2_000
         repository.home()
         assertTrue(api.searchCalls > calls)
+    }
+
+    @Test
+    fun `offline result is cached briefly so the requests are not repeated`() = runTest {
+        val offlineRepository = CatalogRepositoryImpl(api, clock = { now })
+        api.failSearch = true
+        offlineRepository.home()
+        val calls = api.searchCalls
+        offlineRepository.home()
+        assertEquals(calls, api.searchCalls)
+        now = CatalogRepositoryImpl.PARTIAL_TTL_MS + 1
+        offlineRepository.home()
+        assertTrue(api.searchCalls > calls)
+    }
+
+    @Test
+    fun `concurrent home calls share one load`() = runTest {
+        api.gate = CompletableDeferred()
+        val first = async { repository.home() }
+        val second = async { repository.home() }
+        runCurrent()
+        api.gate!!.complete(Unit)
+        awaitAll(first, second)
+        assertEquals(3, api.searchCalls)
     }
 
     @Test

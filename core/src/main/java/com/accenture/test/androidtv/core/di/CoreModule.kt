@@ -21,6 +21,8 @@ import retrofit2.Retrofit
 import retrofit2.converter.kotlinx.serialization.asConverterFactory
 import java.util.concurrent.TimeUnit
 
+private const val CALL_TIMEOUT_SECONDS = 8L
+
 /** El módulo que usa la app debe aportar un `WatchProgressStore`. */
 val coreModule = module {
     single { Json { ignoreUnknownKeys = true; isLenient = true } }
@@ -28,6 +30,7 @@ val coreModule = module {
         OkHttpClient.Builder()
             .connectTimeout(10, TimeUnit.SECONDS)
             .readTimeout(15, TimeUnit.SECONDS)
+            .callTimeout(CALL_TIMEOUT_SECONDS, TimeUnit.SECONDS)
             .build()
     }
     single<ArchiveApi> {

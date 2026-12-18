@@ -28,7 +28,7 @@ App de streaming propia para Android TV (API 28+) y Fire TV. Prueba técnica de 
 ## Catálogo
 - Internet Archive (`feature_films`): rieles "Más vistas", "Clásicos de los años 30 y 40" y "Recién agregadas"; miniatura por `services/img/<id>`; el mp4 se resuelve con `metadata/<id>`.
 - Streams de prueba de Shaka: HLS, DASH, y DASH y HLS con Widevine (licencia `proxy.uat.widevine.com`).
-- Sin red: la app arranca con un catálogo embebido (`DemoCatalog`) y muestra un aviso.
+- Sin red: la app arranca con un catálogo embebido (`DemoCatalog`) y muestra un aviso. Las llamadas de red tienen tope de 8 s y el resultado sin red o parcial se cachea 30 s.
 - TMDB no se usa: no hay API key en `local.properties`.
 
 ## QoE e IA

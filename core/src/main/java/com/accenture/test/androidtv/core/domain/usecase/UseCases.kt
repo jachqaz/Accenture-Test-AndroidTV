@@ -32,8 +32,8 @@ class GetRecommendationsUseCase(
     private val engine: RecommendationEngine,
     private val fallback: RecommendationEngine = RuleBasedRecommendationEngine(),
 ) {
-    suspend operator fun invoke(limit: Int = DEFAULT_LIMIT): List<Title> {
-        val candidates = repository.home().rails.flatMap { it.titles }
+    suspend operator fun invoke(limit: Int = DEFAULT_LIMIT, home: HomeContent? = null): List<Title> {
+        val candidates = (home ?: repository.home()).rails.flatMap { it.titles }
         val recent = progress.recent(RECENT_WINDOW)
         val lastWatched = recent.firstOrNull()?.let { entry -> candidates.firstOrNull { it.id == entry.titleId } }
         val context = RecommendationContext(recent.map { it.titleId }, lastWatched)
