@@ -10,3 +10,12 @@
 #-keepclassmembers class fqcn.of.javascript.interface.for.webview {
 #   public *;
 #}
+
+# Retrofit con kotlinx.serialization: la interfaz y los DTO de :core se leen por reflexión y por serializadores generados.
+-keepattributes Signature, InnerClasses, EnclosingMethod, RuntimeVisibleAnnotations, AnnotationDefault
+-keep interface com.accenture.test.androidtv.core.data.remote.ArchiveApi { *; }
+-keepclassmembers class com.accenture.test.androidtv.core.data.remote.** {
+    *** Companion;
+    kotlinx.serialization.KSerializer serializer(...);
+}
+-keep,includedescriptorclasses class com.accenture.test.androidtv.core.data.remote.**$$serializer { *; }
