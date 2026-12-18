@@ -2,7 +2,10 @@ name: CI
 
 on:
   push:
-    branches: [master, develop]
+    branches:
+      - master
+      - develop
+      - fix/ci-android-sdk-setup # TEMP: quitar al hacer merge a develop
   pull_request:
 
 permissions:
@@ -32,7 +35,7 @@ jobs:
           distribution: temurin
           java-version: 17
 
-      - uses: android-actions/setup-android@v3
+      - uses: android-actions/setup-android@v4.0.4
 
       - uses: gradle/actions/setup-gradle@v4
 
@@ -49,7 +52,7 @@ jobs:
         run: ./gradlew :core:lintDebug :tv:lintDebug --no-daemon
 
       - name: Upload TV APK
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: tv-debug-apk
           path: tv/build/outputs/apk/debug/*.apk
@@ -57,7 +60,7 @@ jobs:
 
       - name: Upload reports
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: reports-core-tv
           path: |
@@ -79,7 +82,7 @@ jobs:
           distribution: temurin
           java-version: 17
 
-      - uses: android-actions/setup-android@v3
+      - uses: android-actions/setup-android@v4.0.4
 
       - uses: gradle/actions/setup-gradle@v4
 
@@ -96,7 +99,7 @@ jobs:
         run: ./gradlew :mobile:lintDebug --no-daemon
 
       - name: Upload mobile APK
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: mobile-debug-apk
           path: mobile/build/outputs/apk/debug/*.apk
@@ -104,7 +107,7 @@ jobs:
 
       - name: Upload reports
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: reports-mobile
           path: |

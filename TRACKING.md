@@ -41,6 +41,7 @@ Estados: TODO / IN_PROGRESS / FINISH
 ## Pendientes por confirmar
 - Formateadores (ktlint/spotless) no instalados: orden de imports y limpieza se hacen a mano.
 - Widevine: `https://proxy.uat.widevine.com/proxy` responde 400 a GET (es un endpoint POST); no se puede probar licencia sin dispositivo.
+- CI (rama fix/ci-android-sdk-setup): falló `android-actions/setup-android@v3` en `sdkmanager tools` (Failed to find package 'tools'; Google ya no sirve ese paquete). Causa: v3 lo pide por defecto. Arreglo: `setup-android@v4.0.4` (v4.0.2 lo omite) y `upload-artifact@v7`; `push` temporal de la rama con `# TEMP: quitar al hacer merge a develop`. Validado local: YAML y `:tv:assembleDebug :mobile:assembleDebug` (APK en tv/build/outputs/apk/debug y mobile/build/outputs/apk/debug). Falta confirmar en GitHub: git push -u origin fix/ci-android-sdk-setup, confirmar verde (incluida la plataforma 37), merge a develop y quitar la línea TEMP.
 
 ## Pendientes técnicos
 - :mobile: probar en dispositivo reproductor, giro, PiP (sin setAutoEnterEnabled ni setSourceRectHint) y Widevine; las pruebas Compose de :mobile solo se compilaron.
@@ -54,3 +55,4 @@ Estados: TODO / IN_PROGRESS / FINISH
 - 2026-12-18: git init, rama master con el proyecto base, rama develop.
 - 2026-12-18: :core, :tv (UI y reproductor), manifest, pruebas y CI en develop.
 - 2026-12-18: view models y reproductor movidos a :core; :mobile completo (inicio, detalle, buscador, reproductor, navegación) y CI ampliado.
+- 2026-12-18: rama fix/ci-android-sdk-setup: arreglo del paso setup-android en ci.yml y disparador temporal de push.
