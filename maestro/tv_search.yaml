@@ -1,0 +1,19 @@
+appId: com.accenture.test.androidtv
+name: Android TV búsqueda
+---
+- launchApp:
+    clearState: true
+- extendedWaitUntil:
+    visible: "Ver ahora"
+    timeout: 30000
+# Del botón principal sube a la barra superior y abre Buscar.
+- pressKey: Remote Dpad Up
+- pressKey: Remote Dpad Right
+- pressKey: Remote Dpad Center
+- assertVisible: "Busca películas por título."
+- pressKey: Remote Dpad Down
+- pressKey: Remote Dpad Center
+- inputText: "angel"
+- extendedWaitUntil:
+    visible: "Angel One (HLS)"
+    timeout: 30000

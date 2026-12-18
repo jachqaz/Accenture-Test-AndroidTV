@@ -1,0 +1,20 @@
+appId: com.accenture.test.androidtv
+name: Android TV smoke - inicio, detalle y búsqueda
+---
+- launchApp:
+    clearState: true
+- extendedWaitUntil:
+    visible: "Ver ahora"
+    timeout: 30000
+- assertVisible: "Inicio"
+- assertVisible: "Buscar"
+# El foco inicial está en "Ver ahora"; abajo entra a los carruseles.
+- pressKey: Remote Dpad Down
+- pressKey: Remote Dpad Center
+- extendedWaitUntil:
+    visible: "Volver"
+    timeout: 30000
+- pressKey: Back
+- extendedWaitUntil:
+    visible: "Ver ahora"
+    timeout: 10000

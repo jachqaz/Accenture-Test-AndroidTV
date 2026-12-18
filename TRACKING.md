@@ -14,7 +14,7 @@ Estados: TODO / IN_PROGRESS / FINISH
 | T-007 | :tv UI (tema, navegación, inicio, detalle, búsqueda) | FINISH | |
 | T-008 | :tv reproductor Media3 | FINISH | |
 | T-009 | Manifest TV, banner e ícono | FINISH | |
-| T-010 | Pruebas de UI y Maestro | TODO | |
+| T-010 | Pruebas de UI y Maestro | FINISH | Compose test solo compilado (sin emulador); flujos Maestro sin ejecutar | |
 | T-011 | GitHub Actions | TODO | |
 
 ## Verificación
