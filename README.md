@@ -49,7 +49,7 @@ App de streaming propia para Android TV (API 28+) y Fire TV. Prueba técnica de 
 Después de cada uno: `.\gradlew.bat --stop`.
 
 ## Pruebas
-- Unitarias: `:core` (repositorio, mapeo, QoE, reintentos, recomendaciones) y `:tv` (view models, teclas, clasificación de errores).
+- Unitarias: `:core` (repositorio, `ArchiveApi` con MockWebServer y timeouts, URLs codificadas, máquina de estados del reproductor, progreso guardado, mapeo, QoE, reintentos, recomendaciones) y `:tv` (view models, teclas, clasificación de errores).
 - UI: `TitleCardTest` y `SearchContentTest` de `:mobile` (Compose, solo compiladas sin emulador) y flujos Maestro en `/maestro`.
 - `:mobile`: `PlayerSupportTest` (relación de aspecto de PiP). Los view models se prueban en `:core`.
 

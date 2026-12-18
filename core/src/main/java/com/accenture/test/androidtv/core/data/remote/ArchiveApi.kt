@@ -8,6 +8,7 @@ import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonNull
 import kotlinx.serialization.json.JsonPrimitive
+import okhttp3.HttpUrl.Companion.toHttpUrl
 import retrofit2.http.GET
 import retrofit2.http.Path
 import retrofit2.http.Query
@@ -29,8 +30,14 @@ interface ArchiveApi {
         const val BASE_URL = "https://archive.org/"
         val SEARCH_FIELDS = listOf("identifier", "title", "year", "description", "subject")
 
-        fun thumbnailUrl(id: String) = "${BASE_URL}services/img/$id"
-        fun downloadUrl(id: String, file: String) = "${BASE_URL}download/$id/$file"
+        fun thumbnailUrl(id: String) =
+            base().addPathSegment("services").addPathSegment("img").addPathSegment(id).build().toString()
+
+        /** [file] puede traer carpetas (`dir/film.mp4`); cada segmento se codifica por separado. */
+        fun downloadUrl(id: String, file: String) =
+            base().addPathSegment("download").addPathSegment(id).addPathSegments(file).build().toString()
+
+        private fun base() = BASE_URL.toHttpUrl().newBuilder()
     }
 }
 

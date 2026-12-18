@@ -60,7 +60,7 @@ class PlaybackSession(
     private val _state = MutableStateFlow<PlaybackUiState>(PlaybackUiState.Buffering)
     val state: StateFlow<PlaybackUiState> = _state
 
-    private var attempt = 0
+    private val machine = PlaybackStateMachine(retryPolicy)
     private var retryJob: Job? = null
     private var released = false
 
@@ -96,8 +96,8 @@ class PlaybackSession(
 
     fun retry() {
         retryJob?.cancel()
-        attempt = 0
-        _state.value = PlaybackUiState.Buffering
+        machine.reset()
+        _state.value = machine.state
         player.prepare()
     }
 
@@ -134,29 +134,14 @@ class PlaybackSession(
 
     private inner class PlayerListener : Player.Listener {
         override fun onPlaybackStateChanged(playbackState: Int) {
-            val current = _state.value
-            if (current is PlaybackUiState.Failed) return
-            when (playbackState) {
-                Player.STATE_READY -> {
-                    attempt = 0
-                    _state.value = PlaybackUiState.Ready
-                }
-                Player.STATE_BUFFERING -> if (current !is PlaybackUiState.Retrying) {
-                    _state.value = PlaybackUiState.Buffering
-                }
-                else -> Unit
-            }
+            machine.onPlaybackStateChanged(playbackState)
+            _state.value = machine.state
         }
 
         override fun onPlayerError(error: PlaybackException) {
-            val kind = classifyError(error.errorCode, httpStatusOf(error))
-            val wait = retryPolicy.nextDelayMs(kind, attempt)
-            if (wait == null) {
-                _state.value = PlaybackUiState.Failed(kind, error.errorCodeName)
-                return
-            }
-            attempt++
-            _state.value = PlaybackUiState.Retrying(attempt, retryPolicy.limitFor(kind))
+            val wait = machine.onError(error.errorCode, error.errorCodeName, httpStatusOf(error))
+            _state.value = machine.state
+            if (wait == null) return
             if (error.errorCode == PlaybackException.ERROR_CODE_BEHIND_LIVE_WINDOW) player.seekToDefaultPosition()
             retryJob?.cancel()
             retryJob = scope.launch {

@@ -25,6 +25,7 @@ Estados: TODO / IN_PROGRESS / FINISH
 | T-018 | Revisión A1/B8: callTimeout 8 s, caché breve del resultado offline o parcial, carga única de home (Mutex), recomendaciones reutilizan el home cargado | FINISH | Pruebas en :core |
 | T-019 | Revisión A2/M1/M7: restauración de foco con fila+id y reintento tras scroll, sin estado de Compose para el foco, Inicio conserva estado con saveState/restoreState | FINISH | Lógica pura probada en :tv (HomeFocusTest); el foco real no se probó en dispositivo |
 | T-020 | Revisión M2/M3: 1003 como red; 2004 con 4xx, 2005 y 2007 sin reintento (UNAVAILABLE); 6004 con un solo reintento (DRM_NETWORK); 6001 y 6007 con mensaje propio | FINISH | 6005 es DISALLOWED_OPERATION en Media3 1.11.1, no error de red: el hallazgo era impreciso, queda como DRM. Mensajes nuevos en :tv y :mobile; pruebas en :core |
+| T-021 | Revisión M4/M9: URLs de descarga y miniatura con segmentos codificados (HttpUrl); ArchiveApiTest con MockWebServer (JSON real, HTTP 503, timeout, fallback offline); PlaybackStateMachine extraída de PlaybackSession y probada; parseWatchProgress probado | FINISH | :core 39 pruebas. PlaybackSession con ExoPlayer real sigue sin prueba (requiere emulador o Robolectric) |
 
 ## Verificación
 | Fecha | Build | Pruebas | Build final | Nota |
