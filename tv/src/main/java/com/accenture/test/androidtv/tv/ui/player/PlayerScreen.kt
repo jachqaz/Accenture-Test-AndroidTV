@@ -44,6 +44,10 @@ import androidx.media3.ui.PlayerView
 import androidx.tv.material3.Button
 import androidx.tv.material3.MaterialTheme
 import androidx.tv.material3.Text
+import com.accenture.test.androidtv.core.presentation.player.PlayerUiState
+import com.accenture.test.androidtv.core.presentation.player.PlayerViewModel
+import com.accenture.test.androidtv.core.player.PlaybackSession
+import com.accenture.test.androidtv.core.player.PlaybackUiState
 import com.accenture.test.androidtv.core.domain.repository.WatchProgressStore
 import com.accenture.test.androidtv.core.qoe.QoeCollector
 import com.accenture.test.androidtv.core.qoe.QoeReporter

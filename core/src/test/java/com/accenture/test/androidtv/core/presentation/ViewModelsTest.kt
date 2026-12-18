@@ -1,7 +1,7 @@
 /*
  * Copyright (c) 2026 Johan Castano. All rights reserved.
  */
-package com.accenture.test.androidtv.tv
+package com.accenture.test.androidtv.core.presentation
 
 import com.accenture.test.androidtv.core.domain.model.HomeContent
 import com.accenture.test.androidtv.core.domain.model.Rail
@@ -16,12 +16,12 @@ import com.accenture.test.androidtv.core.domain.usecase.GetHomeUseCase
 import com.accenture.test.androidtv.core.domain.usecase.GetRecommendationsUseCase
 import com.accenture.test.androidtv.core.domain.usecase.GetTitleUseCase
 import com.accenture.test.androidtv.core.domain.usecase.SearchTitlesUseCase
-import com.accenture.test.androidtv.tv.ui.detail.DetailUiState
-import com.accenture.test.androidtv.tv.ui.detail.DetailViewModel
-import com.accenture.test.androidtv.tv.ui.home.HomeUiState
-import com.accenture.test.androidtv.tv.ui.home.HomeViewModel
-import com.accenture.test.androidtv.tv.ui.search.SearchUiState
-import com.accenture.test.androidtv.tv.ui.search.SearchViewModel
+import com.accenture.test.androidtv.core.presentation.detail.DetailUiState
+import com.accenture.test.androidtv.core.presentation.detail.DetailViewModel
+import com.accenture.test.androidtv.core.presentation.home.HomeUiState
+import com.accenture.test.androidtv.core.presentation.home.HomeViewModel
+import com.accenture.test.androidtv.core.presentation.search.SearchUiState
+import com.accenture.test.androidtv.core.presentation.search.SearchViewModel
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.collect

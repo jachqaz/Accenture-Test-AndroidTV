@@ -5,12 +5,12 @@ package com.accenture.test.androidtv.tv.di
 
 import com.accenture.test.androidtv.core.domain.repository.WatchProgressStore
 import com.accenture.test.androidtv.core.qoe.QoeReporter
-import com.accenture.test.androidtv.tv.data.LogQoeReporter
-import com.accenture.test.androidtv.tv.data.SharedPrefsWatchProgressStore
-import com.accenture.test.androidtv.tv.ui.detail.DetailViewModel
-import com.accenture.test.androidtv.tv.ui.home.HomeViewModel
-import com.accenture.test.androidtv.tv.ui.player.PlayerViewModel
-import com.accenture.test.androidtv.tv.ui.search.SearchViewModel
+import com.accenture.test.androidtv.core.data.local.LogQoeReporter
+import com.accenture.test.androidtv.core.data.local.SharedPrefsWatchProgressStore
+import com.accenture.test.androidtv.core.presentation.detail.DetailViewModel
+import com.accenture.test.androidtv.core.presentation.home.HomeViewModel
+import com.accenture.test.androidtv.core.presentation.player.PlayerViewModel
+import com.accenture.test.androidtv.core.presentation.search.SearchViewModel
 import org.koin.android.ext.koin.androidContext
 import org.koin.core.module.dsl.viewModel
 import org.koin.dsl.module

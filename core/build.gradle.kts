@@ -22,6 +22,11 @@ android {
 dependencies {
     api(libs.kotlinx.coroutines.core)
     api(libs.koin.core)
+    api(libs.androidx.lifecycle.viewmodel)
+    api(libs.androidx.media3.exoplayer)
+    implementation(libs.androidx.media3.exoplayer.hls)
+    implementation(libs.androidx.media3.exoplayer.dash)
+    implementation(libs.androidx.core.ktx)
     implementation(libs.kotlinx.serialization.json)
     implementation(libs.retrofit)
     implementation(libs.retrofit.converter.serialization)

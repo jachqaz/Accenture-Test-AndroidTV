@@ -1,7 +1,7 @@
 /*
  * Copyright (c) 2026 Johan Castano. All rights reserved.
  */
-package com.accenture.test.androidtv.tv.data
+package com.accenture.test.androidtv.core.data.local
 
 import android.content.Context
 import android.util.Log

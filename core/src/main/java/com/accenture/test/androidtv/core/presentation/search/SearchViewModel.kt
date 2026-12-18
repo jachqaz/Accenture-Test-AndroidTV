@@ -1,7 +1,7 @@
 /*
  * Copyright (c) 2026 Johan Castano. All rights reserved.
  */
-package com.accenture.test.androidtv.tv.ui.search
+package com.accenture.test.androidtv.core.presentation.search
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope

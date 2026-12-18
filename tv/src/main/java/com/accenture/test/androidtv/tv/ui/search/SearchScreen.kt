@@ -35,6 +35,8 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.tv.material3.MaterialTheme
 import androidx.tv.material3.Text
+import com.accenture.test.androidtv.core.presentation.search.SearchUiState
+import com.accenture.test.androidtv.core.presentation.search.SearchViewModel
 import com.accenture.test.androidtv.tv.R
 import com.accenture.test.androidtv.tv.ui.components.LoadingState
 import com.accenture.test.androidtv.tv.ui.components.MessageState

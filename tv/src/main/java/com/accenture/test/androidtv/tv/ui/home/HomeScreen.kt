@@ -39,6 +39,8 @@ import androidx.tv.material3.Button
 import androidx.tv.material3.MaterialTheme
 import androidx.tv.material3.Text
 import coil3.compose.AsyncImage
+import com.accenture.test.androidtv.core.presentation.home.HomeUiState
+import com.accenture.test.androidtv.core.presentation.home.HomeViewModel
 import com.accenture.test.androidtv.core.domain.model.Rail
 import com.accenture.test.androidtv.core.domain.model.Title
 import com.accenture.test.androidtv.tv.R

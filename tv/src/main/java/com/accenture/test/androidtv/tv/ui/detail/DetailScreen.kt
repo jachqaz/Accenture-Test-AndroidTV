@@ -29,13 +29,15 @@ import androidx.tv.material3.Button
 import androidx.tv.material3.MaterialTheme
 import androidx.tv.material3.Text
 import coil3.compose.AsyncImage
+import com.accenture.test.androidtv.core.presentation.detail.DetailUiState
+import com.accenture.test.androidtv.core.presentation.detail.DetailViewModel
+import com.accenture.test.androidtv.core.format.formatClock
 import com.accenture.test.androidtv.core.domain.model.Title
 import com.accenture.test.androidtv.tv.R
 import com.accenture.test.androidtv.tv.ui.components.LoadingState
 import com.accenture.test.androidtv.tv.ui.components.MessageState
 import com.accenture.test.androidtv.tv.ui.components.ScreenPadding
 import com.accenture.test.androidtv.tv.ui.components.placeholderBrush
-import com.accenture.test.androidtv.tv.ui.formatClock
 import com.accenture.test.androidtv.tv.ui.theme.Night
 import org.koin.androidx.compose.koinViewModel
 import org.koin.core.parameter.parametersOf

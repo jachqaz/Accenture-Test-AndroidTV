@@ -1,7 +1,7 @@
 /*
  * Copyright (c) 2026 Johan Castano. All rights reserved.
  */
-package com.accenture.test.androidtv.tv.ui.player
+package com.accenture.test.androidtv.core.player
 
 import android.content.Context
 import androidx.annotation.OptIn

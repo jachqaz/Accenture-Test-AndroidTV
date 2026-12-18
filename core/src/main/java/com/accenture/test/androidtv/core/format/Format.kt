@@ -1,7 +1,7 @@
 /*
  * Copyright (c) 2026 Johan Castano. All rights reserved.
  */
-package com.accenture.test.androidtv.tv.ui
+package com.accenture.test.androidtv.core.format
 
 /** Formatea milisegundos como `m:ss` o `h:mm:ss`. */
 fun formatClock(millis: Long): String {
