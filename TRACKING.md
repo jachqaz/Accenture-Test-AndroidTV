@@ -9,9 +9,9 @@ Estados: TODO / IN_PROGRESS / FINISH
 | T-002 | Git (master/develop), JDK 17 local vía vfox | FINISH | 2026-12-18 |
 | T-003 | Reglas del agente y README | FINISH | 2026-12-18 |
 | T-004 | Renombrar paquetes a com.accenture.test.androidtv | FINISH | |
-| T-005 | Módulo :core (domain, data, catálogo) | TODO | |
-| T-006 | QoE y recomendaciones | TODO | |
-| T-007 | :tv UI (tema, navegación, inicio, detalle, búsqueda) | TODO | |
+| T-005 | Módulo :core (domain, data, catálogo) | FINISH | |
+| T-006 | QoE y recomendaciones | FINISH | |
+| T-007 | :tv UI (tema, navegación, inicio, detalle, búsqueda) | FINISH | |
 | T-008 | :tv reproductor Media3 | TODO | |
 | T-009 | Manifest TV, banner e ícono | TODO | |
 | T-010 | Pruebas de UI y Maestro | TODO | |

@@ -8,11 +8,11 @@ import com.accenture.test.androidtv.core.domain.model.HomeContent
 import com.accenture.test.androidtv.core.domain.model.Rail
 import com.accenture.test.androidtv.core.domain.model.Title
 import com.accenture.test.androidtv.core.domain.repository.CatalogRepository
-import java.util.concurrent.ConcurrentHashMap
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.coroutineScope
+import java.util.concurrent.ConcurrentHashMap
 
 class CatalogRepositoryImpl(
     private val api: ArchiveApi,

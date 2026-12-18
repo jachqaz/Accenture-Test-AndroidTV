@@ -1,34 +1,29 @@
+/*
+ * Copyright (c) 2026 Johan Castano. All rights reserved.
+ */
 package com.accenture.test.androidtv.tv.ui.theme
 
-import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.runtime.Composable
-import androidx.tv.material3.ExperimentalTvMaterial3Api
+import androidx.compose.ui.graphics.Color
 import androidx.tv.material3.MaterialTheme
 import androidx.tv.material3.darkColorScheme
-import androidx.tv.material3.lightColorScheme
 
-@OptIn(ExperimentalTvMaterial3Api::class)
 @Composable
-fun AccentureTestAndroidTvTheme(
-    isInDarkTheme: Boolean = isSystemInDarkTheme(),
-    content: @Composable () -> Unit,
-) {
-    val colorScheme = if (isInDarkTheme) {
-        darkColorScheme(
-            primary = Purple80,
-            secondary = PurpleGrey80,
-            tertiary = Pink80
-        )
-    } else {
-        lightColorScheme(
-            primary = Purple40,
-            secondary = PurpleGrey40,
-            tertiary = Pink40
-        )
-    }
+fun AccentureTheme(content: @Composable () -> Unit) {
     MaterialTheme(
-        colorScheme = colorScheme,
-        typography = Typography,
-        content = content
+        colorScheme = darkColorScheme(
+            primary = Violet,
+            onPrimary = Color.White,
+            secondary = Teal,
+            background = Night,
+            onBackground = TextHigh,
+            surface = Panel,
+            onSurface = TextHigh,
+            surfaceVariant = PanelHigh,
+            onSurfaceVariant = TextMid,
+            error = ErrorRed,
+        ),
+        typography = TvTypography,
+        content = content,
     )
 }

@@ -13,13 +13,13 @@ import com.accenture.test.androidtv.core.domain.usecase.GetRecommendationsUseCas
 import com.accenture.test.androidtv.core.domain.usecase.GetTitleUseCase
 import com.accenture.test.androidtv.core.domain.usecase.SearchTitlesUseCase
 import com.accenture.test.androidtv.core.qoe.RetryPolicy
-import java.util.concurrent.TimeUnit
 import kotlinx.serialization.json.Json
 import okhttp3.MediaType.Companion.toMediaType
 import okhttp3.OkHttpClient
 import org.koin.dsl.module
 import retrofit2.Retrofit
 import retrofit2.converter.kotlinx.serialization.asConverterFactory
+import java.util.concurrent.TimeUnit
 
 /** El módulo que usa la app debe aportar un `WatchProgressStore`. */
 val coreModule = module {

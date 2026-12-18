@@ -10,7 +10,6 @@ import com.accenture.test.androidtv.core.data.remote.MetadataResponseDto
 import com.accenture.test.androidtv.core.data.remote.SearchBodyDto
 import com.accenture.test.androidtv.core.data.remote.SearchResponseDto
 import com.accenture.test.androidtv.core.domain.model.StreamType
-import java.io.IOException
 import kotlinx.coroutines.test.runTest
 import kotlinx.serialization.json.JsonPrimitive
 import org.junit.Assert.assertEquals
@@ -19,6 +18,7 @@ import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
+import java.io.IOException
 
 private class FakeArchiveApi : ArchiveApi {
     var failSearch = false
