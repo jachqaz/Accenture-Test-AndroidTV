@@ -19,10 +19,11 @@ import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.runtime.saveable.Saver
 import androidx.compose.runtime.saveable.rememberSaveable
-import androidx.compose.runtime.setValue
+import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
@@ -41,7 +42,6 @@ import androidx.tv.material3.Text
 import coil3.compose.AsyncImage
 import com.accenture.test.androidtv.core.presentation.home.HomeUiState
 import com.accenture.test.androidtv.core.presentation.home.HomeViewModel
-import com.accenture.test.androidtv.core.domain.model.Rail
 import com.accenture.test.androidtv.core.domain.model.Title
 import com.accenture.test.androidtv.tv.R
 import com.accenture.test.androidtv.tv.ui.components.LoadingState
@@ -77,14 +77,25 @@ private fun HomeContent(
     onOpenDetail: (String) -> Unit,
     onPlay: (String) -> Unit,
 ) {
-    var lastFocusedId by rememberSaveable { mutableStateOf<String?>(null) }
+    val focusHolder = rememberSaveable(saver = FocusHolder.Saver) { FocusHolder() }
+    val initialTarget = remember { resolveFocusLocation(FocusTarget.parse(focusHolder.key), content.rails, leadingItems(content))?.target }
     val heroFocus = remember { FocusRequester() }
     val restoreFocus = remember { FocusRequester() }
     val listState = rememberLazyListState()
+    val latestContent by rememberUpdatedState(content)
 
     LaunchedEffect(Unit) {
-        val target = if (lastFocusedId == null) heroFocus else restoreFocus
-        runCatching { target.requestFocus() }.onFailure { runCatching { heroFocus.requestFocus() } }
+        var restored = false
+        if (initialTarget != null) {
+            repeat(RESTORE_ATTEMPTS) {
+                val location = resolveFocusLocation(initialTarget, latestContent.rails, leadingItems(latestContent))
+                if (location != null) listState.scrollToItem(location.listIndex)
+                withFrameNanos { }
+                restored = runCatching { restoreFocus.requestFocus() }.isSuccess
+                if (restored) return@LaunchedEffect
+            }
+        }
+        if (!restored) runCatching { heroFocus.requestFocus() }
     }
 
     LazyColumn(state = listState, modifier = Modifier.fillMaxSize(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -104,25 +115,36 @@ private fun HomeContent(
             }
         }
         items(content.rails, key = { it.id }) { rail ->
+            val name = when (rail.id) {
+                HomeViewModel.RAIL_CONTINUE -> stringResource(R.string.rail_continue)
+                HomeViewModel.RAIL_RECOMMENDED -> stringResource(R.string.rail_recommended)
+                else -> rail.name
+            }
+            val named = remember(rail, name) { rail.copy(name = name) }
+            val progressOf = remember(content.progress) { { title: Title -> content.progress[title.id] } }
             TitleRail(
-                rail = rail.withLocalizedName(),
+                rail = named,
                 onTitleClick = { onOpenDetail(it.id) },
-                progressOf = { content.progress[it.id] },
-                restoreTitleId = lastFocusedId,
+                progressOf = progressOf,
+                restoreTitleId = initialTarget?.titleId?.takeIf { rail.id == initialTarget.railId },
                 restoreRequester = restoreFocus,
-                onTitleFocused = { lastFocusedId = it.id },
+                onTitleFocused = { focusHolder.key = FocusTarget(rail.id, it.id).key },
             )
         }
     }
 }
 
-@Composable
-private fun Rail.withLocalizedName(): Rail = when (id) {
-    HomeViewModel.RAIL_CONTINUE -> copy(name = stringResource(R.string.rail_continue))
-    HomeViewModel.RAIL_RECOMMENDED -> copy(name = stringResource(R.string.rail_recommended))
-    else -> this
-}
+private const val RESTORE_ATTEMPTS = 8
 
+private fun leadingItems(content: HomeUiState.Content) =
+    (if (content.offline) 1 else 0) + (if (content.hero != null) 1 else 0)
+
+/** Guarda la tarjeta enfocada sin ser estado de Compose, para no recomponer las filas con cada movimiento. */
+private class FocusHolder(var key: String? = null) {
+    companion object {
+        val Saver = Saver<FocusHolder, String>(save = { it.key }, restore = { FocusHolder(it) })
+    }
+}
 @Composable
 private fun Hero(
     title: Title,

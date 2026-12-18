@@ -23,6 +23,7 @@ Estados: TODO / IN_PROGRESS / FINISH
 | T-016 | :mobile Reproductor (pistas, orientación, PiP) | FINISH | |
 | T-017 | :mobile navegación inferior, pruebas, README y CI | FINISH | |
 | T-018 | Revisión A1/B8: callTimeout 8 s, caché breve del resultado offline o parcial, carga única de home (Mutex), recomendaciones reutilizan el home cargado | FINISH | Pruebas en :core |
+| T-019 | Revisión A2/M1/M7: restauración de foco con fila+id y reintento tras scroll, sin estado de Compose para el foco, Inicio conserva estado con saveState/restoreState | FINISH | Lógica pura probada en :tv (HomeFocusTest); el foco real no se probó en dispositivo |
 
 ## Verificación
 | Fecha | Build | Pruebas | Build final | Nota |

@@ -17,6 +17,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -132,6 +133,8 @@ fun TitleRail(
     restoreRequester: FocusRequester? = null,
     onTitleFocused: (Title) -> Unit = {},
 ) {
+    val initialIndex = remember { rail.titles.indexOfFirst { it.id == restoreTitleId }.coerceAtLeast(0) }
+    val rowState = rememberLazyListState(initialFirstVisibleItemIndex = initialIndex)
     Column(modifier) {
         Text(
             text = rail.name,
@@ -140,6 +143,7 @@ fun TitleRail(
             modifier = Modifier.padding(start = ScreenPadding, bottom = 12.dp),
         )
         LazyRow(
+            state = rowState,
             modifier = Modifier.focusRestorer(),
             contentPadding = androidx.compose.foundation.layout.PaddingValues(horizontal = ScreenPadding, vertical = 14.dp),
             horizontalArrangement = Arrangement.spacedBy(20.dp),

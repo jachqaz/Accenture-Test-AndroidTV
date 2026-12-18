@@ -108,8 +108,9 @@ private fun TopLevel(selected: TopDestination, navController: NavHostController,
                     onClick = {
                         if (destination != selected) {
                             navController.navigate(destination.route) {
-                                popUpTo(Routes.HOME) { inclusive = destination == TopDestination.Home }
+                                popUpTo(Routes.HOME) { saveState = true }
                                 launchSingleTop = true
+                                restoreState = true
                             }
                         }
                     },
