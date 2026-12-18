@@ -47,7 +47,12 @@ data class WatchProgress(
     val isFinished: Boolean
         get() = fraction >= FINISHED_FRACTION
 
+    /** Posición desde la que reanudar, o null si ya terminó o apenas empezó. */
+    val resumePositionMs: Long?
+        get() = positionMs.takeIf { !isFinished && it >= MIN_RESUME_MS }
+
     companion object {
         const val FINISHED_FRACTION = 0.95f
+        const val MIN_RESUME_MS = 5_000L
     }
 }

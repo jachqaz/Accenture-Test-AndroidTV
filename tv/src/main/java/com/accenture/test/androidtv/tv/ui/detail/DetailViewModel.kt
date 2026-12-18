@@ -41,9 +41,7 @@ class DetailViewModel(
                 if (title == null) {
                     DetailUiState.NotFound
                 } else {
-                    val resume = progressStore.get(titleId)
-                        ?.takeIf { !it.isFinished && it.positionMs >= MIN_RESUME_MS }
-                        ?.positionMs
+                    val resume = progressStore.get(titleId)?.resumePositionMs
                     DetailUiState.Content(title, resume)
                 }
             } catch (e: CancellationException) {
@@ -52,9 +50,5 @@ class DetailViewModel(
                 DetailUiState.Error
             }
         }
-    }
-
-    companion object {
-        const val MIN_RESUME_MS = 5_000L
     }
 }

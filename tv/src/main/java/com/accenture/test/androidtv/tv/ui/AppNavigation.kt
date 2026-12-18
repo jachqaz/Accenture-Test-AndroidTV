@@ -32,6 +32,7 @@ import com.accenture.test.androidtv.tv.R
 import com.accenture.test.androidtv.tv.ui.components.ScreenPadding
 import com.accenture.test.androidtv.tv.ui.detail.DetailScreen
 import com.accenture.test.androidtv.tv.ui.home.HomeScreen
+import com.accenture.test.androidtv.tv.ui.player.PlayerScreen
 import com.accenture.test.androidtv.tv.ui.search.SearchScreen
 import com.accenture.test.androidtv.tv.ui.theme.Night
 import com.accenture.test.androidtv.tv.ui.theme.Teal
@@ -75,6 +76,12 @@ fun AppNavigation(navController: NavHostController = rememberNavController()) {
                 titleId = entry.arguments?.getString(Routes.ID_ARG).orEmpty(),
                 onPlay = { navController.navigate(Routes.player(it)) },
                 onBack = { navController.popBackStack() },
+            )
+        }
+        composable(Routes.PLAYER, idArg) { entry ->
+            PlayerScreen(
+                titleId = entry.arguments?.getString(Routes.ID_ARG).orEmpty(),
+                onExit = { navController.popBackStack() },
             )
         }
     }

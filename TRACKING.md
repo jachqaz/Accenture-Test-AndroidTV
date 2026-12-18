@@ -12,7 +12,7 @@ Estados: TODO / IN_PROGRESS / FINISH
 | T-005 | Módulo :core (domain, data, catálogo) | FINISH | |
 | T-006 | QoE y recomendaciones | FINISH | |
 | T-007 | :tv UI (tema, navegación, inicio, detalle, búsqueda) | FINISH | |
-| T-008 | :tv reproductor Media3 | TODO | |
+| T-008 | :tv reproductor Media3 | FINISH | |
 | T-009 | Manifest TV, banner e ícono | TODO | |
 | T-010 | Pruebas de UI y Maestro | TODO | |
 | T-011 | GitHub Actions | TODO | |

@@ -13,7 +13,7 @@ enum class StreamingErrorKind(val retryable: Boolean) {
 
 /** Reintento exponencial: [attempt] empieza en 0; devuelve null cuando ya no se debe reintentar. */
 class RetryPolicy(
-    private val maxAttempts: Int = 3,
+    val maxAttempts: Int = 3,
     private val baseDelayMs: Long = 1_000,
     private val maxDelayMs: Long = 8_000,
 ) {
