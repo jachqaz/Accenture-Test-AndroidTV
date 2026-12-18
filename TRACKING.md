@@ -20,8 +20,8 @@ Estados: TODO / IN_PROGRESS / FINISH
 | T-013 | :mobile base (deps, manifest, tema, Koin, componentes) | FINISH | Mismo tema que :tv; launcher normal |
 | T-014 | :mobile Inicio (hero, carruseles, continuar viendo, recomendados) | FINISH | |
 | T-015 | :mobile Detalle y Buscador | FINISH | |
-| T-016 | :mobile Reproductor (pistas, orientación, PiP) | IN_PROGRESS | |
-| T-017 | :mobile navegación inferior, pruebas, README y CI | TODO | |
+| T-016 | :mobile Reproductor (pistas, orientación, PiP) | FINISH | |
+| T-017 | :mobile navegación inferior, pruebas, README y CI | IN_PROGRESS | |
 
 ## Verificación
 | Fecha | Build | Pruebas | Build final | Nota |
