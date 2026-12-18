@@ -15,16 +15,24 @@ Estados: TODO / IN_PROGRESS / FINISH
 | T-008 | :tv reproductor Media3 | FINISH | |
 | T-009 | Manifest TV, banner e ícono | FINISH | |
 | T-010 | Pruebas de UI y Maestro | FINISH | Compose test solo compilado (sin emulador); flujos Maestro sin ejecutar | |
-| T-011 | GitHub Actions | TODO | |
+| T-011 | GitHub Actions | FINISH | ci.yml sin ejecutar en GitHub | |
 
 ## Verificación
 | Fecha | Build | Pruebas | Build final | Nota |
 |-------|-------|---------|-------------|------|
 | 2026-12-18 | :tv:assembleDebug OK (base, JDK 17) | no corrido | no corrido | Proyecto base sin cambios |
+| 2026-12-18 | :tv:assembleDebug :mobile:assembleDebug OK | :core:testDebugUnitTest (23) y :tv:testDebugUnitTest (7) OK | :tv:assembleDebug OK | Además assembleDebugAndroidTest y lintDebug (core, tv) OK; sin emulador ni dispositivo |
 
 ## Pendientes por confirmar
 - Formateadores (ktlint/spotless) no instalados: orden de imports y limpieza se hacen a mano.
 - Widevine: `https://proxy.uat.widevine.com/proxy` responde 400 a GET (es un endpoint POST); no se puede probar licencia sin dispositivo.
 
+## Pendientes técnicos
+- Probar Widevine, Fire TV y los flujos Maestro en dispositivo.
+- Ejecutar el workflow en GitHub (nunca se hizo push).
+- Aviso de lint: banner.xml supera 200x200 (VectorRaster) y falta dataExtractionRules.
+- Commit de :core con el caso de uso de recomendaciones antes de su motor (no compila solo en ese punto de la historia).
+
 ## Historial
 - 2026-12-18: git init, rama master con el proyecto base, rama develop.
+- 2026-12-18: :core, :tv (UI y reproductor), manifest, pruebas y CI en develop.

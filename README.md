@@ -5,12 +5,30 @@ App de streaming propia para Android TV (API 28+) y Fire TV. Prueba técnica de 
 ## Módulos
 | Módulo | Contenido |
 |--------|-----------|
-| `:core` | Dominio, datos (Retrofit, OkHttp, kotlinx.serialization), catálogo, QoE, recomendaciones |
+| `:core` | Dominio (modelos, repositorio, casos de uso), datos (Retrofit, OkHttp, kotlinx.serialization), catálogo, QoE, recomendaciones, módulo Koin |
 | `:tv` | App Compose for TV: inicio, detalle, buscador, reproductor Media3 |
 | `:mobile` | App móvil (en desarrollo por separado) |
 
+## Funciones de `:tv`
+- Inicio con hero, carruseles, "Continuar viendo" y "Recomendado para ti".
+- Detalle con reanudar desde la última posición.
+- Buscador con espera de 400 ms, estados de carga, error y vacío.
+- Reproductor Media3: HLS, DASH, MP4, Widevine, subtítulos y selector de pista (controles de `PlayerView`), teclas multimedia, reanudar, reintento con espera creciente.
+- Foco y D-pad: `focusRestorer`, restauración de foco y scroll al volver al inicio, bordes de foco visibles, `contentDescription` en tarjetas y campo de búsqueda.
+- Manifest para Android TV y Fire TV: leanback launcher, banner, touchscreen y leanback no obligatorios.
+
+## Catálogo
+- Internet Archive (`feature_films`): rieles "Más vistas", "Clásicos de los años 30 y 40" y "Recién agregadas"; miniatura por `services/img/<id>`; el mp4 se resuelve con `metadata/<id>`.
+- Streams de prueba de Shaka: HLS, DASH, y DASH y HLS con Widevine (licencia `proxy.uat.widevine.com`).
+- Sin red: la app arranca con un catálogo embebido (`DemoCatalog`) y muestra un aviso.
+- TMDB no se usa: no hay API key en `local.properties`.
+
+## QoE e IA
+- `QoeCollector` (puro Kotlin) mide arranque, rebuffering, bitrate, cuadros perdidos y errores; `QoeAnalyticsListener` lo alimenta desde Media3 y `QoeReporter` es la interfaz de salida (hoy `LogQoeReporter`).
+- `RecommendationEngine` es el punto de extensión de IA. `RuleBasedRecommendationEngine` usa género y cercanía de año; un proveedor externo (Jev u otro) se registra en Koin con la misma interfaz. Si falla, se usan las reglas locales. No hay llaves en el repo.
+
 ## Requisitos
-- JDK 17 (vfox: `.vfox.toml`).
+- JDK 17 (vfox: `.vfox.toml`, instalada en `~/.version-fox/cache/java`).
 - Android SDK con plataforma 37 (`local.properties` con `sdk.dir`).
 
 ## Comandos
@@ -18,7 +36,20 @@ App de streaming propia para Android TV (API 28+) y Fire TV. Prueba técnica de 
 .\gradlew.bat :tv:assembleDebug
 .\gradlew.bat :core:testDebugUnitTest :tv:testDebugUnitTest
 .\gradlew.bat :tv:assembleDebugAndroidTest
+.\gradlew.bat :core:lintDebug :tv:lintDebug
 ```
+Después de cada uno: `.\gradlew.bat --stop`.
 
-## Estado
-Ver [TRACKING.md](TRACKING.md). Reglas del agente en [AGENT_CONTEXT.md](AGENT_CONTEXT.md) y [PROMPT_AGENTE.md](PROMPT_AGENTE.md).
+## Pruebas
+- Unitarias: `:core` (repositorio, mapeo, QoE, reintentos, recomendaciones) y `:tv` (view models, teclas, clasificación de errores).
+- UI: `TitleCardTest` (Compose, solo compilada sin emulador) y flujos Maestro en `/maestro`.
+
+## CI
+`.github/workflows/ci.yml`: JDK 17, Android SDK, `assembleDebug`, pruebas unitarias, compilación de pruebas instrumentadas, lint y APK como artefacto.
+
+## Limitaciones conocidas
+- Widevine y Fire TV no se probaron en dispositivo.
+- `kotlinx.serialization` 1.9.0 y Coil 3.3.0: las versiones nuevas exigen Kotlin 2.4 y compileSdk 37.1.
+- Formateadores (ktlint, spotless) no instalados.
+
+Estado y pendientes: [TRACKING.md](TRACKING.md). Reglas del agente: [AGENT_CONTEXT.md](AGENT_CONTEXT.md) y [PROMPT_AGENTE.md](PROMPT_AGENTE.md).
