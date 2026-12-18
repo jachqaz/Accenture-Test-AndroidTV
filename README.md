@@ -54,7 +54,7 @@ Después de cada uno: `.\gradlew.bat --stop`.
 - `:mobile`: `PlayerSupportTest` (relación de aspecto de PiP). Los view models se prueban en `:core`.
 
 ## CI
-`.github/workflows/ci.yml`: validación del wrapper y dos jobs independientes (`core-tv` y `mobile`) con JDK 17, Android SDK, `assembleDebug`, pruebas unitarias, compilación de pruebas instrumentadas, lint y APK como artefacto. El release de `:tv` y `:mobile` se minifica con R8 (`assembleRelease`, sin firmar).
+`.github/workflows/ci.yml`: validación del wrapper, un job `core` (compila `:core`, pruebas y lint) y luego `tv` y `mobile` en paralelo, con JDK 17, Android SDK, `assembleDebug`, pruebas unitarias, compilación de pruebas instrumentadas, lint y APK como artefacto. Corre en push a `master` y `develop` y en pull requests. El release de `:tv` y `:mobile` se minifica con R8 (`assembleRelease`, sin firmar).
 
 ## Limitaciones conocidas
 - Widevine y Fire TV no se probaron en dispositivo.

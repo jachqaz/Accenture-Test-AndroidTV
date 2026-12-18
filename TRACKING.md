@@ -29,7 +29,7 @@ Estados: TODO / IN_PROGRESS / FINISH
 | T-022 | Revisión M5/M6/B4: en ON_STOP se libera el ExoPlayer guardando la posición y en ON_START se reconstruye; el guardado cada 5 s corre solo en RESUMED (repeatOnLifecycle); la sesión se crea en un DisposableEffect, no en remember; TOGGLE_PLAY usa playWhenReady | FINISH | :tv y :mobile. Sin prueba automática del ciclo con ExoPlayer real (necesita emulador); la máquina de estados sí está probada |
 | T-023 | Revisión M10: CI con jobs wrapper-validation, core-tv y mobile separados (reemplazado por T-025) | FINISH | Workflow sin ejecutar en GitHub; no hay emulador en CI |
 | T-024 | Revisión M8: R8 activado en release de :tv y :mobile con reglas para Retrofit y kotlinx.serialization | FINISH | assembleRelease OK en ambos (APK de 4,9 MB frente a 46 MB de debug); DTO, serializadores y ArchiveApi conservados según mapping.txt. Release no probado en dispositivo (Media3, Koin y Coil usan sus reglas de consumidor) |
-| T-025 | CI rediseñado: wrapper-validation -> core (compila :core, pruebas y lint una vez, escribe la caché de Gradle) -> tv y mobile en paralelo (needs: core, cache-read-only: true, sin --no-daemon); reports-core, reports-tv, reports-mobile; org.gradle.caching=true | IN_PROGRESS | Falta: git push origin fix/ci-android-sdk-setup, ver verde en Actions, merge a develop y quitar la línea TEMP del push. Sin ejecutar en GitHub |
+| T-025 | CI rediseñado: wrapper-validation -> core (compila :core, pruebas y lint una vez, escribe la caché de Gradle) -> tv y mobile en paralelo (needs: core, cache-read-only: true, sin --no-daemon); reports-core, reports-tv, reports-mobile; org.gradle.caching=true | FINISH | Merge de fix/ci-android-sdk-setup a develop y disparador TEMP quitado; falta ver el CI verde en develop tras el push |
 
 ## Verificación
 | Fecha | Build | Pruebas | Build final | Nota |
@@ -58,3 +58,4 @@ Estados: TODO / IN_PROGRESS / FINISH
 - 2026-12-18: view models y reproductor movidos a :core; :mobile completo (inicio, detalle, buscador, reproductor, navegación) y CI ampliado.
 - 2026-12-18: rama fix/ci-android-sdk-setup: arreglo del paso setup-android en ci.yml y disparador temporal de push.
 - 2026-12-18 rediseño CI (T-025): YAML válido (js-yaml); local en JDK 17: `:core:testDebugUnitTest :core:lintDebug`, `:tv:assembleDebug :tv:testDebugUnitTest :tv:assembleDebugAndroidTest :tv:lintDebug` y `:mobile:` equivalente, todos BUILD SUCCESSFUL (la mayoría de tareas UP-TO-DATE); APK tv-debug.apk y mobile-debug.apk existen.
+- 2026-12-18: merge de fix/ci-android-sdk-setup a develop (fast-forward) y retiro del disparador TEMP de push; ci.yml corre en master, develop y pull_request. YAML validado; sin ejecutar en GitHub.
