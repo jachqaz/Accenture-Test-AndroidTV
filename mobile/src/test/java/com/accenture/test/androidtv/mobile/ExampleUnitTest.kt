@@ -1,4 +1,4 @@
-package com.example.accenturetestandroidtv
+package com.accenture.test.androidtv.mobile
 
 import org.junit.Test
 

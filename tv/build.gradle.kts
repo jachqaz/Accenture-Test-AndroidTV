@@ -4,13 +4,13 @@ plugins {
 }
 
 android {
-    namespace = "com.example.accenturetestandroidtv"
+    namespace = "com.accenture.test.androidtv.tv"
     compileSdk {
         version = release(37)
     }
 
     defaultConfig {
-        applicationId = "com.example.accenturetestandroidtv"
+        applicationId = "com.accenture.test.androidtv"
         minSdk = 28
         targetSdk = 37
         versionCode = 1

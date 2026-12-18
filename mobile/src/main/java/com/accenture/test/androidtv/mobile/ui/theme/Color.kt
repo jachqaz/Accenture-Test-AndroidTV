@@ -1,4 +1,4 @@
-package com.example.accenturetestandroidtv.ui.theme
+package com.accenture.test.androidtv.mobile.ui.theme
 
 import androidx.compose.ui.graphics.Color
 

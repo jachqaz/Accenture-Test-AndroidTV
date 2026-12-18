@@ -8,7 +8,7 @@ Estados: TODO / IN_PROGRESS / FINISH
 | T-001 | AGENT_CONTEXT.md y TRACKING.md base | FINISH | 2026-12-18 |
 | T-002 | Git (master/develop), JDK 17 local vía vfox | FINISH | 2026-12-18 |
 | T-003 | Reglas del agente y README | FINISH | 2026-12-18 |
-| T-004 | Renombrar paquetes a com.accenture.test.androidtv | TODO | |
+| T-004 | Renombrar paquetes a com.accenture.test.androidtv | FINISH | |
 | T-005 | Módulo :core (domain, data, catálogo) | TODO | |
 | T-006 | QoE y recomendaciones | TODO | |
 | T-007 | :tv UI (tema, navegación, inicio, detalle, búsqueda) | TODO | |

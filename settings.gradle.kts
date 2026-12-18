@@ -19,7 +19,7 @@ dependencyResolutionManagement {
     }
 }
 
-rootProject.name = "Accenture Test Android(Tv"
+rootProject.name = "AccentureTestAndroidTv"
 include(":mobile")
 include(":tv")
  
