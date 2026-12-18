@@ -18,8 +18,8 @@ Estados: TODO / IN_PROGRESS / FINISH
 | T-011 | GitHub Actions | FINISH | ci.yml sin ejecutar en GitHub | |
 | T-012 | Mover view models, PlaybackSession y stores de :tv a :core | FINISH | Los comparte :mobile; pruebas movidas a :core (28) y :tv (2) |
 | T-013 | :mobile base (deps, manifest, tema, Koin, componentes) | FINISH | Mismo tema que :tv; launcher normal |
-| T-014 | :mobile Inicio (hero, carruseles, continuar viendo, recomendados) | IN_PROGRESS | |
-| T-015 | :mobile Detalle y Buscador | TODO | |
+| T-014 | :mobile Inicio (hero, carruseles, continuar viendo, recomendados) | FINISH | |
+| T-015 | :mobile Detalle y Buscador | IN_PROGRESS | |
 | T-016 | :mobile Reproductor (pistas, orientación, PiP) | TODO | |
 | T-017 | :mobile navegación inferior, pruebas, README y CI | TODO | |
 
