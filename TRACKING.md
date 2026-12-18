@@ -36,6 +36,7 @@ Estados: TODO / IN_PROGRESS / FINISH
 | 2026-12-18 | :tv:assembleDebug OK (base, JDK 17) | no corrido | no corrido | Proyecto base sin cambios |
 | 2026-12-18 | :tv:assembleDebug :mobile:assembleDebug OK | :core:testDebugUnitTest (23) y :tv:testDebugUnitTest (7) OK | :tv:assembleDebug OK | Además assembleDebugAndroidTest y lintDebug (core, tv) OK; sin emulador ni dispositivo |
 | 2026-12-18 | :mobile:assembleDebug OK | :core (28), :tv (2), :mobile (3) OK | :mobile y :tv assembleDebug OK | Además assembleDebugAndroidTest (mobile, tv) y lintDebug (core, tv, mobile) OK; solo queda un aviso de PiP; sin emulador |
+| 2026-12-18 | :tv y :mobile assembleDebug OK | :core (50), :tv (7), :mobile (3) OK | :tv y :mobile assembleDebug OK | Además assembleDebugAndroidTest (tv, mobile), lintDebug (core, tv, mobile) y assembleRelease con R8 (tv, mobile) OK tras aplicar la revisión; sin emulador, dispositivo ni GitHub |
 
 ## Pendientes por confirmar
 - Formateadores (ktlint/spotless) no instalados: orden de imports y limpieza se hacen a mano.
