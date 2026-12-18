@@ -42,6 +42,7 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -63,7 +64,9 @@ import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.WindowInsetsControllerCompat
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LifecycleEventEffect
+import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.repeatOnLifecycle
 import androidx.media3.common.C
 import androidx.media3.common.Player
 import androidx.media3.common.TrackSelectionOverride
@@ -113,14 +116,15 @@ fun PlayerScreen(
 
 @OptIn(UnstableApi::class)
 @Composable
-private fun PlayerContent(ready: PlayerUiState.Ready, onExit: () -> Unit) {
+private fun rememberPlaybackSession(ready: PlayerUiState.Ready): PlaybackSession? {
     val context = LocalContext.current
     val reporter = koinInject<QoeReporter>()
     val retryPolicy = koinInject<RetryPolicy>()
     val progress = koinInject<WatchProgressStore>()
     val scope = rememberCoroutineScope()
-    val session = remember(ready) {
-        PlaybackSession(
+    var session by remember(ready) { mutableStateOf<PlaybackSession?>(null) }
+    DisposableEffect(ready) {
+        val created = PlaybackSession(
             context = context,
             title = ready.title,
             source = ready.source,
@@ -131,17 +135,36 @@ private fun PlayerContent(ready: PlayerUiState.Ready, onExit: () -> Unit) {
             progress = progress,
             scope = scope,
         )
+        session = created
+        onDispose {
+            created.release()
+            session = null
+        }
     }
-    DisposableEffect(session) { onDispose { session.release() } }
-    LifecycleEventEffect(Lifecycle.Event.ON_STOP) {
-        session.player.pause()
-        session.saveProgress()
+    return session
+}
+
+@Composable
+private fun PlayerContent(ready: PlayerUiState.Ready, onExit: () -> Unit) {
+    val session = rememberPlaybackSession(ready) ?: return
+    PlayerBody(session, ready, onExit)
+}
+
+@OptIn(UnstableApi::class)
+@Composable
+private fun PlayerBody(session: PlaybackSession, ready: PlayerUiState.Ready, onExit: () -> Unit) {
+    val context = LocalContext.current
+    val player by session.player.collectAsStateWithLifecycle()
+    val lifecycleOwner = LocalLifecycleOwner.current
+    LifecycleEventEffect(Lifecycle.Event.ON_STOP) { session.onStop() }
+    LifecycleEventEffect(Lifecycle.Event.ON_START) { session.onStart() }
+    LaunchedEffect(session) {
+        lifecycleOwner.repeatOnLifecycle(Lifecycle.State.RESUMED) { session.runSaveLoop() }
     }
     BackHandler(onBack = onExit)
-
     var landscape by rememberSaveable { mutableStateOf(true) }
     ImmersiveEffect(landscape)
-    val inPip = rememberPictureInPicture(session.player)
+    val inPip = rememberPictureInPicture(player)
 
     val uiState by session.state.collectAsStateWithLifecycle()
     var controlsVisible by remember { mutableStateOf(true) }
@@ -153,13 +176,15 @@ private fun PlayerContent(ready: PlayerUiState.Ready, onExit: () -> Unit) {
             modifier = Modifier.fillMaxSize(),
             factory = { viewContext ->
                 PlayerView(viewContext).apply {
-                    player = session.player
                     keepScreenOn = true
                     setShowSubtitleButton(true)
                     setControllerVisibilityListener(PlayerView.ControllerVisibilityListener { controlsVisible = it == android.view.View.VISIBLE })
                 }
             },
-            update = { it.useController = failed == null && !inPip },
+            update = {
+                it.player = player
+                it.useController = failed == null && !inPip
+            },
         )
         if (!inPip) {
             if (controlsVisible && failed == null) {
@@ -168,7 +193,7 @@ private fun PlayerContent(ready: PlayerUiState.Ready, onExit: () -> Unit) {
                     onBack = onExit,
                     onRotate = { landscape = !landscape },
                     onTracks = { showTracks = true },
-                    onPip = { enterPip(context, session.player) },
+                    onPip = { player?.let { enterPip(context, it) } },
                 )
             }
             when (val current = uiState) {
@@ -179,7 +204,7 @@ private fun PlayerContent(ready: PlayerUiState.Ready, onExit: () -> Unit) {
             }
         }
     }
-    if (showTracks) TrackDialog(session.player, onDismiss = { showTracks = false })
+    if (showTracks) player?.let { TrackDialog(it, onDismiss = { showTracks = false }) }
 }
 
 @Composable
@@ -344,12 +369,12 @@ private fun ImmersiveEffect(landscape: Boolean) {
 
 /** Entra en ventana flotante al salir de la app con el video en marcha; devuelve si ya está en ella. */
 @Composable
-private fun rememberPictureInPicture(player: Player): Boolean {
+private fun rememberPictureInPicture(player: Player?): Boolean {
     val context = LocalContext.current
     val activity = context.findActivity() as? ComponentActivity
     var inPip by remember { mutableStateOf(false) }
     DisposableEffect(activity, player) {
-        val onLeave = Runnable { if (player.isPlaying) enterPip(context, player) }
+        val onLeave = Runnable { if (player?.isPlaying == true) enterPip(context, player) }
         val onMode = Consumer<PictureInPictureModeChangedInfo> { inPip = it.isInPictureInPictureMode }
         activity?.addOnUserLeaveHintListener(onLeave)
         activity?.addOnPictureInPictureModeChangedListener(onMode)

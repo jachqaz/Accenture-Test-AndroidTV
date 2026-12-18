@@ -18,8 +18,10 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
@@ -37,7 +39,9 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.viewinterop.AndroidView
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LifecycleEventEffect
+import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.repeatOnLifecycle
 import androidx.media3.common.Player
 import androidx.media3.common.util.UnstableApi
 import androidx.media3.ui.PlayerView
@@ -77,14 +81,15 @@ fun PlayerScreen(
 
 @OptIn(UnstableApi::class)
 @Composable
-private fun PlayerContent(ready: PlayerUiState.Ready, onExit: () -> Unit) {
+private fun rememberPlaybackSession(ready: PlayerUiState.Ready): PlaybackSession? {
     val context = LocalContext.current
     val reporter = koinInject<QoeReporter>()
     val retryPolicy = koinInject<RetryPolicy>()
     val progress = koinInject<WatchProgressStore>()
     val scope = rememberCoroutineScope()
-    val session = remember(ready) {
-        PlaybackSession(
+    var session by remember(ready) { mutableStateOf<PlaybackSession?>(null) }
+    DisposableEffect(ready) {
+        val created = PlaybackSession(
             context = context,
             title = ready.title,
             source = ready.source,
@@ -95,14 +100,32 @@ private fun PlayerContent(ready: PlayerUiState.Ready, onExit: () -> Unit) {
             progress = progress,
             scope = scope,
         )
+        session = created
+        onDispose {
+            created.release()
+            session = null
+        }
     }
-    DisposableEffect(session) { onDispose { session.release() } }
-    LifecycleEventEffect(Lifecycle.Event.ON_STOP) {
-        session.player.pause()
-        session.saveProgress()
+    return session
+}
+
+@Composable
+private fun PlayerContent(ready: PlayerUiState.Ready, onExit: () -> Unit) {
+    val session = rememberPlaybackSession(ready) ?: return
+    PlayerBody(session, onExit)
+}
+
+@OptIn(UnstableApi::class)
+@Composable
+private fun PlayerBody(session: PlaybackSession, onExit: () -> Unit) {
+    val player by session.player.collectAsStateWithLifecycle()
+    val lifecycleOwner = LocalLifecycleOwner.current
+    LifecycleEventEffect(Lifecycle.Event.ON_STOP) { session.onStop() }
+    LifecycleEventEffect(Lifecycle.Event.ON_START) { session.onStart() }
+    LaunchedEffect(session) {
+        lifecycleOwner.repeatOnLifecycle(Lifecycle.State.RESUMED) { session.runSaveLoop() }
     }
     BackHandler(onBack = onExit)
-
     val uiState by session.state.collectAsStateWithLifecycle()
     val retryFocus = remember { FocusRequester() }
     val failed = uiState as? PlaybackUiState.Failed
@@ -112,20 +135,22 @@ private fun PlayerContent(ready: PlayerUiState.Ready, onExit: () -> Unit) {
         Modifier
             .fillMaxSize()
             .background(Color.Black)
-            .onPreviewKeyEvent { event -> handleMediaKey(event, session.player, onExit) },
+            .onPreviewKeyEvent { event -> player?.let { handleMediaKey(event, it, onExit) } ?: false },
     ) {
         AndroidView(
             modifier = Modifier.fillMaxSize(),
             factory = { viewContext ->
                 PlayerView(viewContext).apply {
-                    player = session.player
                     controllerShowTimeoutMs = CONTROLLER_TIMEOUT_MS
                     setShowSubtitleButton(true)
                     keepScreenOn = true
                     requestFocus()
                 }
             },
-            update = { it.useController = failed == null },
+            update = {
+                it.player = player
+                it.useController = failed == null
+            },
         )
         when (val current = uiState) {
             PlaybackUiState.Buffering -> StatusText(stringResource(R.string.player_buffering))
@@ -140,7 +165,7 @@ private fun handleMediaKey(event: KeyEvent, player: Player, onExit: () -> Unit):
     if (event.type != KeyEventType.KeyDown) return false
     val action = mapKeyToAction(event.key.nativeKeyCode) ?: return false
     when (action) {
-        PlayerAction.TOGGLE_PLAY -> if (player.isPlaying) player.pause() else player.play()
+        PlayerAction.TOGGLE_PLAY -> if (player.playWhenReady) player.pause() else player.play()
         PlayerAction.PLAY -> player.play()
         PlayerAction.PAUSE -> player.pause()
         PlayerAction.SEEK_FORWARD -> player.seekTo(player.currentPosition + SEEK_STEP_MS)

@@ -29,6 +29,7 @@ import com.accenture.test.androidtv.core.qoe.RetryPolicy
 import com.accenture.test.androidtv.core.qoe.StreamingErrorKind
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -43,36 +44,47 @@ sealed interface PlaybackUiState {
     data class Failed(val kind: StreamingErrorKind, val code: String) : PlaybackUiState
 }
 
-/** Un ExoPlayer con QoE, reintentos con espera creciente y guardado periódico del avance. */
+/**
+ * Un ExoPlayer con QoE y reintentos con espera creciente. El decodificador se libera en [onStop] y el
+ * reproductor se reconstruye en [onStart] desde la última posición; [player] es null mientras está liberado.
+ */
 @OptIn(UnstableApi::class)
 class PlaybackSession(
     context: Context,
     private val title: Title,
-    source: StreamSource,
+    private val source: StreamSource,
     startPositionMs: Long,
     private val qoe: QoeCollector,
     private val reporter: QoeReporter,
-    private val retryPolicy: RetryPolicy,
+    retryPolicy: RetryPolicy,
     private val progress: WatchProgressStore,
     private val scope: CoroutineScope,
     private val clock: () -> Long = System::currentTimeMillis,
 ) {
+    private val appContext = context.applicationContext
     private val _state = MutableStateFlow<PlaybackUiState>(PlaybackUiState.Buffering)
     val state: StateFlow<PlaybackUiState> = _state
 
+    private val _player = MutableStateFlow<ExoPlayer?>(null)
+    val player: StateFlow<ExoPlayer?> = _player
+
     private val machine = PlaybackStateMachine(retryPolicy)
     private var retryJob: Job? = null
+    private var resumePositionMs = startPositionMs
+    private var playWhenReady = true
     private var released = false
 
-    val player: ExoPlayer
-
     init {
+        build()
+    }
+
+    private fun build() {
         val http = DefaultHttpDataSource.Factory()
             .setUserAgent(USER_AGENT)
             .setAllowCrossProtocolRedirects(true)
         val language = Locale.getDefault().language
-        player = ExoPlayer.Builder(context)
-            .setMediaSourceFactory(DefaultMediaSourceFactory(DefaultDataSource.Factory(context, http)))
+        val built = ExoPlayer.Builder(appContext)
+            .setMediaSourceFactory(DefaultMediaSourceFactory(DefaultDataSource.Factory(appContext, http)))
             .build()
             .apply {
                 trackSelectionParameters = trackSelectionParameters.buildUpon()
@@ -81,16 +93,39 @@ class PlaybackSession(
                     .build()
                 addListener(PlayerListener())
                 addAnalyticsListener(QoeAnalyticsListener(qoe))
-                setMediaItem(buildMediaItem(source), startPositionMs)
-                playWhenReady = true
+                setMediaItem(buildMediaItem(source), resumePositionMs)
+                playWhenReady = this@PlaybackSession.playWhenReady
             }
         qoe.onPrepare()
-        player.prepare()
-        scope.launch {
-            while (isActive) {
-                delay(SAVE_INTERVAL_MS)
-                saveProgress()
-            }
+        built.prepare()
+        _player.value = built
+    }
+
+    /** Libera el decodificador guardando la posición; sin efecto si ya está liberado. */
+    fun onStop() {
+        val current = _player.value ?: return
+        if (released) return
+        saveProgress()
+        resumePositionMs = current.currentPosition
+        playWhenReady = current.playWhenReady
+        retryJob?.cancel()
+        _player.value = null
+        current.release()
+    }
+
+    /** Reconstruye el reproductor en la posición guardada; sin efecto si ya existe. */
+    fun onStart() {
+        if (released || _player.value != null) return
+        machine.reset()
+        _state.value = machine.state
+        build()
+    }
+
+    /** Guarda el avance cada [SAVE_INTERVAL_MS]; se lanza solo mientras la pantalla está en RESUMED. */
+    suspend fun runSaveLoop() {
+        while (currentCoroutineContext().isActive) {
+            delay(SAVE_INTERVAL_MS)
+            saveProgress()
         }
     }
 
@@ -98,14 +133,15 @@ class PlaybackSession(
         retryJob?.cancel()
         machine.reset()
         _state.value = machine.state
-        player.prepare()
+        _player.value?.prepare()
     }
 
     fun saveProgress() {
-        if (released) return
-        val duration = player.duration
+        val current = _player.value
+        if (released || current == null) return
+        val duration = current.duration
         if (duration == C.TIME_UNSET || duration <= 0) return
-        progress.save(WatchProgress(title.id, player.currentPosition, duration, clock()))
+        progress.save(WatchProgress(title.id, current.currentPosition, duration, clock()))
     }
 
     fun release() {
@@ -114,9 +150,9 @@ class PlaybackSession(
         released = true
         retryJob?.cancel()
         reporter.report(qoe.snapshot())
-        player.release()
+        _player.value?.release()
+        _player.value = null
     }
-
     private fun buildMediaItem(source: StreamSource): MediaItem {
         val builder = MediaItem.Builder().setUri(source.url)
         when (source.type) {
@@ -142,11 +178,11 @@ class PlaybackSession(
             val wait = machine.onError(error.errorCode, error.errorCodeName, httpStatusOf(error))
             _state.value = machine.state
             if (wait == null) return
-            if (error.errorCode == PlaybackException.ERROR_CODE_BEHIND_LIVE_WINDOW) player.seekToDefaultPosition()
+            if (error.errorCode == PlaybackException.ERROR_CODE_BEHIND_LIVE_WINDOW) _player.value?.seekToDefaultPosition()
             retryJob?.cancel()
             retryJob = scope.launch {
                 delay(wait)
-                player.prepare()
+                _player.value?.prepare()
             }
         }
     }
