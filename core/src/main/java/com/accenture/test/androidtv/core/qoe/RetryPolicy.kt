@@ -3,10 +3,15 @@
  */
 package com.accenture.test.androidtv.core.qoe
 
-enum class StreamingErrorKind(val retryable: Boolean) {
+/** [maxAttempts] limita los reintentos de esa clase por debajo del tope de [RetryPolicy]. */
+enum class StreamingErrorKind(val retryable: Boolean, val maxAttempts: Int? = null) {
     NETWORK(true),
     SOURCE(true),
+    UNAVAILABLE(false),
     DRM(false),
+    DRM_NETWORK(true, maxAttempts = 1),
+    DRM_UNSUPPORTED(false),
+    DRM_REVOKED(false),
     DECODER(false),
     UNKNOWN(false),
 }
@@ -17,8 +22,10 @@ class RetryPolicy(
     private val baseDelayMs: Long = 1_000,
     private val maxDelayMs: Long = 8_000,
 ) {
+    fun limitFor(kind: StreamingErrorKind): Int = minOf(maxAttempts, kind.maxAttempts ?: maxAttempts)
+
     fun nextDelayMs(kind: StreamingErrorKind, attempt: Int): Long? {
-        if (!kind.retryable || attempt >= maxAttempts) return null
+        if (!kind.retryable || attempt >= limitFor(kind)) return null
         return (baseDelayMs shl attempt).coerceAtMost(maxDelayMs)
     }
 }

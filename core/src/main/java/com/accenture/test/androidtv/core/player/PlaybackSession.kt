@@ -149,14 +149,14 @@ class PlaybackSession(
         }
 
         override fun onPlayerError(error: PlaybackException) {
-            val kind = classifyError(error.errorCode)
+            val kind = classifyError(error.errorCode, httpStatusOf(error))
             val wait = retryPolicy.nextDelayMs(kind, attempt)
             if (wait == null) {
                 _state.value = PlaybackUiState.Failed(kind, error.errorCodeName)
                 return
             }
             attempt++
-            _state.value = PlaybackUiState.Retrying(attempt, retryPolicy.maxAttempts)
+            _state.value = PlaybackUiState.Retrying(attempt, retryPolicy.limitFor(kind))
             if (error.errorCode == PlaybackException.ERROR_CODE_BEHIND_LIVE_WINDOW) player.seekToDefaultPosition()
             retryJob?.cancel()
             retryJob = scope.launch {

@@ -175,7 +175,11 @@ private fun FailurePanel(
     val message = when (kind) {
         StreamingErrorKind.NETWORK -> R.string.player_error_network
         StreamingErrorKind.SOURCE -> R.string.player_error_source
+        StreamingErrorKind.UNAVAILABLE -> R.string.player_error_unavailable
         StreamingErrorKind.DRM -> R.string.player_error_drm
+        StreamingErrorKind.DRM_NETWORK -> R.string.player_error_drm_network
+        StreamingErrorKind.DRM_UNSUPPORTED -> R.string.player_error_drm_unsupported
+        StreamingErrorKind.DRM_REVOKED -> R.string.player_error_drm_revoked
         StreamingErrorKind.DECODER -> R.string.player_error_decoder
         StreamingErrorKind.UNKNOWN -> R.string.player_error_unknown
     }

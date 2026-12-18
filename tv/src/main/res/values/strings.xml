@@ -26,6 +26,10 @@
     <string name="player_error_network">Problema de red al reproducir.</string>
     <string name="player_error_source">El video no se pudo leer.</string>
     <string name="player_error_drm">La licencia de contenido protegido falló.</string>
+    <string name="player_error_unavailable">El video no está disponible.</string>
+    <string name="player_error_drm_network">No se pudo obtener la licencia por la red.</string>
+    <string name="player_error_drm_unsupported">Este dispositivo no admite contenido protegido.</string>
+    <string name="player_error_drm_revoked">Este dispositivo ya no puede reproducir contenido protegido.</string>
     <string name="player_error_decoder">Este dispositivo no puede decodificar el video.</string>
     <string name="player_error_unknown">Error de reproducción.</string>
     <string name="player_buffering">Cargando video…</string>

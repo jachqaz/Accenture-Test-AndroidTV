@@ -13,7 +13,7 @@ App de streaming propia para Android TV (API 28+) y Fire TV. Prueba técnica de 
 - Inicio con hero, carruseles, "Continuar viendo" y "Recomendado para ti".
 - Detalle con reanudar desde la última posición.
 - Buscador con espera de 400 ms, estados de carga, error y vacío.
-- Reproductor Media3: HLS, DASH, MP4, Widevine, subtítulos y selector de pista (controles de `PlayerView`), teclas multimedia, reanudar, reintento con espera creciente.
+- Reproductor Media3: HLS, DASH, MP4, Widevine, subtítulos y selector de pista (controles de `PlayerView`), teclas multimedia, reanudar, reintento con espera creciente solo para errores de red (no para 4xx, archivo inexistente ni cleartext) y un reintento para la licencia por red.
 - Foco y D-pad: `focusRestorer`, restauración de foco (fila e id) y scroll al volver al inicio, que conserva su estado al cambiar de pestaña, bordes de foco visibles, `contentDescription` en tarjetas y campo de búsqueda.
 - Manifest para Android TV y Fire TV: leanback launcher, banner, touchscreen y leanback no obligatorios.
 

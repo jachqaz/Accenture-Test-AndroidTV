@@ -84,5 +84,17 @@ class QoeTest {
         val policy = RetryPolicy()
         assertNull(policy.nextDelayMs(StreamingErrorKind.DRM, 0))
         assertNull(policy.nextDelayMs(StreamingErrorKind.DECODER, 0))
+        assertNull(policy.nextDelayMs(StreamingErrorKind.UNAVAILABLE, 0))
+        assertNull(policy.nextDelayMs(StreamingErrorKind.DRM_UNSUPPORTED, 0))
+        assertNull(policy.nextDelayMs(StreamingErrorKind.DRM_REVOKED, 0))
+    }
+
+    @Test
+    fun `license network errors get a single retry`() {
+        val policy = RetryPolicy(maxAttempts = 3, baseDelayMs = 1_000)
+        assertEquals(1, policy.limitFor(StreamingErrorKind.DRM_NETWORK))
+        assertEquals(1_000L, policy.nextDelayMs(StreamingErrorKind.DRM_NETWORK, 0))
+        assertNull(policy.nextDelayMs(StreamingErrorKind.DRM_NETWORK, 1))
+        assertEquals(3, policy.limitFor(StreamingErrorKind.NETWORK))
     }
 }
