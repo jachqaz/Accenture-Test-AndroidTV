@@ -23,8 +23,42 @@ jobs:
       - uses: actions/checkout@v4
       - uses: gradle/actions/wrapper-validation@v4
 
-  core-tv:
+  core:
     needs: wrapper-validation
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+
+      - uses: android-actions/setup-android@v4.0.4
+
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          cache-read-only: false
+
+      - name: Unit tests
+        run: ./gradlew :core:testDebugUnitTest
+
+      - name: Lint
+        run: ./gradlew :core:lintDebug
+
+      - name: Upload reports
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: reports-core
+          path: |
+            core/build/reports/tests/
+            core/build/reports/lint-results-debug.html
+          if-no-files-found: ignore
+
+  tv:
+    needs: core
     runs-on: ubuntu-latest
     timeout-minutes: 45
     steps:
@@ -38,40 +72,40 @@ jobs:
       - uses: android-actions/setup-android@v4.0.4
 
       - uses: gradle/actions/setup-gradle@v4
+        with:
+          cache-read-only: true
 
-      - name: Assemble TV debug APK
-        run: ./gradlew :tv:assembleDebug --no-daemon
+      - name: Assemble tv debug APK
+        run: ./gradlew :tv:assembleDebug
 
       - name: Unit tests
-        run: ./gradlew :core:testDebugUnitTest :tv:testDebugUnitTest --no-daemon
+        run: ./gradlew :tv:testDebugUnitTest
 
       - name: Compile instrumented tests
-        run: ./gradlew :tv:assembleDebugAndroidTest --no-daemon
+        run: ./gradlew :tv:assembleDebugAndroidTest
 
       - name: Lint
-        run: ./gradlew :core:lintDebug :tv:lintDebug --no-daemon
+        run: ./gradlew :tv:lintDebug
 
-      - name: Upload TV APK
+      - name: Upload tv APK
         uses: actions/upload-artifact@v7
         with:
           name: tv-debug-apk
-          path: tv/build/outputs/apk/debug/*.apk
+          path: tv/build/outputs/apk/debug/tv-debug.apk
           if-no-files-found: error
 
       - name: Upload reports
         if: always()
         uses: actions/upload-artifact@v7
         with:
-          name: reports-core-tv
+          name: reports-tv
           path: |
-            core/build/reports/tests/
             tv/build/reports/tests/
-            core/build/reports/lint-results-debug.html
             tv/build/reports/lint-results-debug.html
           if-no-files-found: ignore
 
   mobile:
-    needs: wrapper-validation
+    needs: core
     runs-on: ubuntu-latest
     timeout-minutes: 45
     steps:
@@ -85,24 +119,26 @@ jobs:
       - uses: android-actions/setup-android@v4.0.4
 
       - uses: gradle/actions/setup-gradle@v4
+        with:
+          cache-read-only: true
 
       - name: Assemble mobile debug APK
-        run: ./gradlew :mobile:assembleDebug --no-daemon
+        run: ./gradlew :mobile:assembleDebug
 
       - name: Unit tests
-        run: ./gradlew :mobile:testDebugUnitTest --no-daemon
+        run: ./gradlew :mobile:testDebugUnitTest
 
       - name: Compile instrumented tests
-        run: ./gradlew :mobile:assembleDebugAndroidTest --no-daemon
+        run: ./gradlew :mobile:assembleDebugAndroidTest
 
       - name: Lint
-        run: ./gradlew :mobile:lintDebug --no-daemon
+        run: ./gradlew :mobile:lintDebug
 
       - name: Upload mobile APK
         uses: actions/upload-artifact@v7
         with:
           name: mobile-debug-apk
-          path: mobile/build/outputs/apk/debug/*.apk
+          path: mobile/build/outputs/apk/debug/mobile-debug.apk
           if-no-files-found: error
 
       - name: Upload reports
