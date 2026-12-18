@@ -1,22 +1,30 @@
-﻿# TRACKING
+# TRACKING
 
 Estados: TODO / IN_PROGRESS / FINISH
 
 ## Tareas
 | ID | Tarea | Estado | Nota |
 |----|-------|--------|------|
-| T-001 | Crear AGENT_CONTEXT.md y TRACKING.md | FINISH | 2026-12-18 |
-| T-002 | Primera tarea de desarrollo | TODO | Esperando indicacion de Johan |
+| T-001 | AGENT_CONTEXT.md y TRACKING.md base | FINISH | 2026-12-18 |
+| T-002 | Git (master/develop), JDK 17 local vía vfox | FINISH | 2026-12-18 |
+| T-003 | Reglas del agente y README | FINISH | 2026-12-18 |
+| T-004 | Renombrar paquetes a com.accenture.test.androidtv | TODO | |
+| T-005 | Módulo :core (domain, data, catálogo) | TODO | |
+| T-006 | QoE y recomendaciones | TODO | |
+| T-007 | :tv UI (tema, navegación, inicio, detalle, búsqueda) | TODO | |
+| T-008 | :tv reproductor Media3 | TODO | |
+| T-009 | Manifest TV, banner e ícono | TODO | |
+| T-010 | Pruebas de UI y Maestro | TODO | |
+| T-011 | GitHub Actions | TODO | |
 
-## Verificacion
+## Verificación
 | Fecha | Build | Pruebas | Build final | Nota |
 |-------|-------|---------|-------------|------|
-| - | no corrido | no corrido | no corrido | Sin cambios de codigo aun |
+| 2026-12-18 | :tv:assembleDebug OK (base, JDK 17) | no corrido | no corrido | Proyecto base sin cambios |
 
 ## Pendientes por confirmar
-- JDK para Gradle
-- local.properties con sdk.dir valido
-- Nombre real de la app y objetivo funcional
+- Formateadores (ktlint/spotless) no instalados: orden de imports y limpieza se hacen a mano.
+- Widevine: `https://proxy.uat.widevine.com/proxy` responde 400 a GET (es un endpoint POST); no se puede probar licencia sin dispositivo.
 
 ## Historial
-- 2026-12-18: creados los dos .md base con datos de los build.gradle.kts y settings.gradle.kts.
+- 2026-12-18: git init, rama master con el proyecto base, rama develop.
