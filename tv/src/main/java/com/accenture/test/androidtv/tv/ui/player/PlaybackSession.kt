@@ -4,6 +4,7 @@
 package com.accenture.test.androidtv.tv.ui.player
 
 import android.content.Context
+import androidx.annotation.OptIn
 import androidx.media3.common.C
 import androidx.media3.common.Format
 import androidx.media3.common.MediaItem
@@ -143,6 +144,7 @@ class PlaybackSession(
                 Player.STATE_BUFFERING -> if (current !is PlaybackUiState.Retrying) {
                     _state.value = PlaybackUiState.Buffering
                 }
+                else -> Unit
             }
         }
 

@@ -5,6 +5,7 @@ package com.accenture.test.androidtv.tv.data
 
 import android.content.Context
 import android.util.Log
+import androidx.core.content.edit
 import com.accenture.test.androidtv.core.domain.model.WatchProgress
 import com.accenture.test.androidtv.core.domain.repository.WatchProgressStore
 import com.accenture.test.androidtv.core.qoe.QoeReport
@@ -19,7 +20,7 @@ class SharedPrefsWatchProgressStore(context: Context) : WatchProgressStore {
 
     override fun save(progress: WatchProgress) {
         val value = "${progress.positionMs}|${progress.durationMs}|${progress.updatedAtMs}"
-        prefs.edit().putString(KEY_PREFIX + progress.titleId, value).apply()
+        prefs.edit { putString(KEY_PREFIX + progress.titleId, value) }
     }
 
     override fun recent(limit: Int): List<WatchProgress> =

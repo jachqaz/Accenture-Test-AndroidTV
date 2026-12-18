@@ -4,7 +4,6 @@
     <string name="nav_home">Inicio</string>
     <string name="nav_search">Buscar</string>
     <string name="action_play">Ver ahora</string>
-    <string name="action_resume">Continuar</string>
     <string name="action_details">Más información</string>
     <string name="action_retry">Reintentar</string>
     <string name="action_back">Volver</string>
@@ -20,7 +19,6 @@
     <string name="search_field_description">Campo de búsqueda</string>
     <string name="title_unavailable">Este título no tiene un video disponible.</string>
     <string name="title_not_found">No encontramos este título.</string>
-    <string name="title_year_genres">%1$s · %2$s</string>
     <string name="card_description">%1$s, %2$s</string>
     <string name="card_description_no_year">%1$s</string>
     <string name="resume_from">Continuar desde %1$s</string>

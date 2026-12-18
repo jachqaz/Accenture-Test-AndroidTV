@@ -5,6 +5,7 @@ package com.accenture.test.androidtv.tv.ui.player
 
 import android.os.SystemClock
 import androidx.activity.compose.BackHandler
+import androidx.annotation.OptIn
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
